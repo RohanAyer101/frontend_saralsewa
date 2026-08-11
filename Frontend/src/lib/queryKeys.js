@@ -1,0 +1,22 @@
+export const queryKeys = {
+  categories: ['categories'],
+  services: (filters = {}) => ['services', filters],
+  providers: (filters = {}) => ['providers', filters],
+  provider: (id) => ['provider', id],
+  providerSlots: (id, date) => ['provider-slots', id, date],
+  bookings: ['bookings'],
+  booking: (id) => ['booking', id],
+  notifications: ['notifications'],
+  providerDashboard: ['provider-dashboard'],
+  mySlots: ['my-slots'],
+  myDocuments: ['my-documents'],
+  adminStats: ['admin-stats'],
+  adminUsers: (filters = {}) => ['admin-users', filters],
+  adminProviders: (filters = {}) => ['admin-providers', filters],
+  adminBookings: (filters = {}) => ['admin-bookings', filters],
+  adminReviews: (filters = {}) => ['admin-reviews', filters],
+  adminDocuments: (filters = {}) => ['admin-documents', filters],
+  adminCategories: ['admin-categories'],
+  adminServices: ['admin-services'],
+  adminAudit: (filters = {}) => ['admin-audit', filters]
+};
