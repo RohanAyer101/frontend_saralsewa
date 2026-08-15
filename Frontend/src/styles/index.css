@@ -104,3 +104,109 @@ body {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+.tab-scroll {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--silver-border);
+  margin-bottom: 1.25rem;
+}
+
+.tab-scroll .tab-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 10px 14px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  display: inline-block;
+}
+
+/* Ensure buttons using .btn remain clickable with Tailwind preflight */
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Legacy CSS sets .footer white; keep dark slate footer matching prototype */
+.footer {
+  background: #0f172a;
+  color: #94a3b8;
+  border-top: 1px solid #1e293b;
+}
+
+[data-theme='dark'] .footer {
+  background: #0f172a;
+  border-color: #1e293b;
+  color: #94a3b8;
+}
+
+.hero-simple {
+  background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+}
+
+[data-theme='dark'] .hero-simple {
+  background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+}
+
+/* Override design-system white-only dark panels */
+[data-theme='dark'] .card,
+[data-theme='dark'] .table-responsive,
+[data-theme='dark'] .cat-card-simple,
+[data-theme='dark'] .stat-box {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+[data-theme='dark'] .user-dropdown-menu,
+[data-theme='dark'] .mobile-drawer,
+[data-theme='dark'] .modal-container {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+[data-theme='dark'] .btn-outline {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+[data-theme='dark'] .btn-outline:hover {
+  background: #334155;
+  border-color: #475569;
+}
+
+[data-theme='dark'] .toast {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+[data-theme='dark'] .data-table td {
+  border-bottom-color: #334155;
+}
+
+[data-theme='dark'] .data-table tr:hover td {
+  background: rgba(30, 58, 138, 0.25);
+}
+
+[data-theme='dark'] .hero-logo-badge,
+[data-theme='dark'] .brand-logo-img {
+  background: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .mobile-drawer {
+    top: 72px;
+    border-bottom: 2px solid var(--primary);
+  }
+}
