@@ -64,3 +64,69 @@ export function AuthProvider({ children }) {
     setAccessToken(data.accessToken);
     setUser(data.user);
     return data.user;
+  }, []);
+
+  const resendOtp = useCallback(async ({ email, purpose }) => {
+    const response = await api.post('/auth/resend-otp', { email, purpose }, { skipAuth: true });
+    return response.data.data;
+  }, []);
+
+  const forgotPassword = useCallback(async (email) => {
+    const response = await api.post('/auth/forget-password', { email }, { skipAuth: true });
+    return response.data.data;
+  }, []);
+
+  const resetPassword = useCallback(async ({ email, code, newPassword }) => {
+    const response = await api.post('/auth/reset-password', { email, code, newPassword }, { skipAuth: true });
+    return response.data.data;
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      await api.post('/auth/logout', null, { skipAuth: true });
+    } catch {
+      // Even if the server is unreachable, clear local session state.
+    } finally {
+      clearSession();
+    }
+  }, [clearSession]);
+
+  const changePassword = useCallback(
+    async ({ currentPassword, newPassword }) => {
+      const response = await api.post('/auth/change-password', { currentPassword, newPassword });
+      clearSession();
+      return response.data.data;
+    },
+    [clearSession]
+  );
+
+  const updateUser = useCallback((nextUser) => {
+    setUser(nextUser);
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      user,
+      authReady,
+      isAuthenticated: Boolean(user),
+      login,
+      register,
+      verifyOtp,
+      resendOtp,
+      forgotPassword,
+      resetPassword,
+      logout,
+      changePassword,
+      updateUser
+    }),
+    [user, authReady, login, register, verifyOtp, resendOtp, forgotPassword, resetPassword, logout, changePassword, updateUser]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
+  return ctx;
+}
