@@ -161,3 +161,166 @@ export default function Navbar() {
               onClick={() => go('/notifications')}
             >
               🔔
+              {unreadCount > 0 && (
+                <span className="notification-dot" aria-hidden="true">
+                  {unreadCount > 9 ? '9+' : ''}
+                </span>
+              )}
+            </button>
+          )}
+
+          {user ? (
+            <div className="user-dropdown-wrapper relative" ref={menuRef}>
+              <button
+                type="button"
+                className="user-avatar-badge flex items-center gap-2 rounded-full p-1.5"
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+              >
+                <span className="avatar-circle">{initials(user.fullName)}</span>
+                <span className="user-first-name hide-mobile">{user.fullName?.split(' ')[0]}</span>
+                <span className="text-xs text-slate-400">▼</span>
+              </button>
+              <div className={`user-dropdown-menu ${menuOpen ? 'open' : ''}`} role="menu">
+                <div className="dropdown-header">
+                  <div className="font-bold text-slate-900 dark:text-white">{user.fullName}</div>
+                  <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{user.email}</div>
+                  <span
+                    className={`badge mt-2 inline-block ${user.role === 'ADMIN' ? 'badge-danger' : user.role === 'PROVIDER' ? 'badge-warning' : 'badge-info'}`}
+                  >
+                    {ROLE_LABELS[user.role] || user.role}
+                  </span>
+                </div>
+                <div className="py-1">
+                  <button type="button" className="dropdown-item w-full text-left" onClick={() => go('/profile')}>
+                    👤 Profile &amp; Settings
+                  </button>
+                  {isCustomer && (
+                    <button type="button" className="dropdown-item w-full text-left" onClick={() => go('/bookings')}>
+                      📋 My Service Bookings
+                    </button>
+                  )}
+                  {isProvider && (
+                    <button type="button" className="dropdown-item w-full text-left" onClick={() => go('/technician')}>
+                      🛠️ Technician Dashboard
+                    </button>
+                  )}
+                  {isAdmin && (
+                    <button type="button" className="dropdown-item w-full text-left" onClick={() => go('/admin')}>
+                      🔐 Admin Console
+                    </button>
+                  )}
+                  <button type="button" className="dropdown-item w-full text-left" onClick={() => go('/notifications')}>
+                    🔔 Notifications ({unreadCount})
+                  </button>
+                  <button
+                    type="button"
+                    className="dropdown-item w-full text-left"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      openHelp();
+                    }}
+                  >
+                    💬 24/7 Helpline &amp; FAQ
+                  </button>
+                </div>
+                <div className="dropdown-divider" />
+                <button
+                  type="button"
+                  className="dropdown-item logout-link w-full text-left font-semibold text-red-600"
+                  onClick={handleLogout}
+                >
+                  🚪 Sign Out
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary btn-sm rounded-xl px-4 py-2 text-xs font-bold shadow-md"
+              onClick={() => openAuth('LOGIN')}
+            >
+              🔑 Sign In / Register
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="icon-btn show-mobile p-2 md:hidden"
+            aria-label="Open navigation menu"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((open) => !open)}
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+
+      {mobileOpen && (
+        <div className="mobile-drawer open fade-in fixed inset-y-0 right-0 top-16 z-50 w-80 max-w-[85vw] overflow-y-auto border-l border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-5 flex items-center justify-between">
+            <span className="text-lg font-bold text-slate-900 dark:text-white">Navigation Menu</span>
+            <button type="button" className="modal-close" onClick={() => setMobileOpen(false)} aria-label="Close menu">
+              ×
+            </button>
+          </div>
+          <div className="flex flex-col gap-2">
+            <button type="button" className="mobile-nav-link text-left" onClick={() => go('/')}>
+              🏠 Services &amp; Technicians
+            </button>
+            {isCustomer && (
+              <button type="button" className="mobile-nav-link text-left" onClick={() => go('/bookings')}>
+                📋 My Bookings
+              </button>
+            )}
+            {isProvider && (
+              <button type="button" className="mobile-nav-link text-left" onClick={() => go('/technician')}>
+                🛠️ Technician Portal
+              </button>
+            )}
+            {isAdmin && (
+              <button type="button" className="mobile-nav-link text-left" onClick={() => go('/admin')}>
+                🔐 Admin Console
+              </button>
+            )}
+            {user ? (
+              <>
+                <button type="button" className="mobile-nav-link text-left" onClick={() => go('/profile')}>
+                  👤 Profile &amp; Settings
+                </button>
+                <button type="button" className="mobile-nav-link text-left" onClick={() => go('/notifications')}>
+                  🔔 Notifications ({unreadCount})
+                </button>
+                <button
+                  type="button"
+                  className="mobile-nav-link text-left"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    openHelp();
+                  }}
+                >
+                  💬 Helpline &amp; FAQ
+                </button>
+                <button type="button" className="mobile-nav-link text-left font-semibold text-red-600" onClick={handleLogout}>
+                  🚪 Sign Out
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="mobile-nav-link text-left font-bold text-royal-900 dark:text-blue-400"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openAuth('LOGIN');
+                }}
+              >
+                🔑 Sign In / Register
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </nav>
+  );
+}
