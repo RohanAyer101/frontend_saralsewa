@@ -301,3 +301,305 @@ function RegisterForm({ onChallenge, onLogin }) {
             New technician profiles start as <strong>Pending Approval</strong>. You will be able to add documents and slots after signing in, and an admin must approve your profile before you receive jobs.
           </p>
         </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+        <FormField label="Password" htmlFor="reg-password" error={errors.password?.message} hint="At least 8 characters with a letter and number" required>
+          <PasswordInput id="reg-password" register={register('password')} error={errors.password?.message} autoComplete="new-password" />
+        </FormField>
+        <FormField label="Confirm Password" htmlFor="reg-confirm" error={errors.confirmPassword?.message} required>
+          <input id="reg-confirm" type="password" className="form-control" placeholder="Repeat password" autoComplete="new-password" {...register('confirmPassword')} />
+        </FormField>
+      </div>
+
+      <Button type="submit" loading={isSubmitting} className="mt-2 w-full rounded-2xl py-3 text-sm font-bold">
+        {isSubmitting ? 'Creating account...' : 'Create Account & Verify Email →'}
+      </Button>
+      <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
+        Already have an account?{' '}
+        <button type="button" className="font-bold text-royal-900 underline dark:text-blue-400" onClick={onLogin}>
+          Sign in
+        </button>
+      </p>
+    </form>
+  );
+}
+
+function OtpForm({ challenge, onBack, onVerified }) {
+  const { verifyOtp, resendOtp } = useAuth();
+  const { showToast } = useToast();
+  const [rootError, setRootError] = useState(challenge.notice || '');
+  const [cooldown, setCooldown] = useState(0);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting }
+  } = useForm({ resolver: zodResolver(otpSchema), defaultValues: { code: '' } });
+
+  useEffect(() => {
+    if (cooldown <= 0) return undefined;
+    const timer = setInterval(() => setCooldown((value) => Math.max(0, value - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [cooldown]);
+
+  const onSubmit = async (values) => {
+    setRootError('');
+    try {
+      const user = await verifyOtp({ email: challenge.email, purpose: challenge.purpose, code: values.code });
+      onVerified(user);
+    } catch (error) {
+      setRootError(getApiError(error, 'Verification failed'));
+    }
+  };
+
+  const handleResend = async () => {
+    setRootError('');
+    try {
+      const data = await resendOtp({ email: challenge.email, purpose: challenge.purpose });
+      setCooldown(30);
+      reset({ code: '' });
+      showToast(data.message || 'A new verification code has been sent.', 'success');
+    } catch (error) {
+      setRootError(getApiError(error, 'Unable to resend code'));
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <div className="mb-5 text-center">
+        <div className="text-3xl mb-1">📧</div>
+        <h3 className="font-heading text-xl font-extrabold text-slate-900 dark:text-white">Enter your verification code</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          We sent a 6-digit code to <strong className="text-slate-700 dark:text-slate-200">{challenge.maskedEmail || challenge.email}</strong>.
+          {challenge.expiresInMinutes ? ` It expires in ${challenge.expiresInMinutes} minutes.` : ''}
+        </p>
+      </div>
+      {rootError && <div className="form-error-banner">{rootError}</div>}
+      <FormField label="6-Digit Verification Code" htmlFor="otp-code" error={errors.code?.message} required>
+        <input
+          id="otp-code"
+          type="text"
+          inputMode="numeric"
+          maxLength={6}
+          autoComplete="one-time-code"
+          className="form-control text-center font-mono text-2xl font-bold tracking-[0.45em]"
+          placeholder="000000"
+          {...register('code')}
+        />
+      </FormField>
+      {import.meta.env.DEV && (
+        <p className="form-hint mb-4 rounded-xl bg-slate-100 p-2 text-center dark:bg-slate-800">
+          Local development: the OTP is printed in the API server console. You can also run <code>npm run otp:last</code> inside <code>server/</code>.
+        </p>
+      )}
+      <Button type="submit" loading={isSubmitting} className="w-full rounded-2xl py-3 text-sm font-bold">
+        {isSubmitting ? 'Verifying...' : 'Verify & Proceed ✓'}
+      </Button>
+      <div className="mt-4 flex items-center justify-between gap-2 text-xs">
+        <button type="button" className="font-semibold text-slate-500 underline dark:text-slate-400" onClick={onBack}>
+          ← Use another email
+        </button>
+        <button
+          type="button"
+          className="font-bold text-royal-900 underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-400"
+          disabled={cooldown > 0}
+          onClick={handleResend}
+        >
+          {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend OTP'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function ForgotForm({ onSent, onLogin }) {
+  const { forgotPassword } = useAuth();
+  const [rootError, setRootError] = useState('');
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting }
+  } = useForm({ resolver: zodResolver(forgotSchema), defaultValues: { email: '' } });
+
+  const onSubmit = async (values) => {
+    setRootError('');
+    try {
+      await forgotPassword(values.email);
+      onSent(values.email);
+    } catch (error) {
+      setRootError(getApiError(error, 'Unable to send reset code'));
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <div className="mb-5 text-center">
+        <div className="text-3xl mb-1">🔑</div>
+        <h3 className="font-heading text-xl font-extrabold text-slate-900 dark:text-white">Reset your password</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter your account email and we will send a 6-digit reset code if the account exists.</p>
+      </div>
+      {rootError && <div className="form-error-banner">{rootError}</div>}
+      <FormField label="Email Address" htmlFor="forgot-email" error={errors.email?.message} required>
+        <input id="forgot-email" type="email" className="form-control" placeholder="you@example.com" autoComplete="email" {...register('email')} />
+      </FormField>
+      <Button type="submit" loading={isSubmitting} className="w-full rounded-2xl py-3 text-sm font-bold">
+        {isSubmitting ? 'Sending...' : 'Send Reset Code →'}
+      </Button>
+      <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
+        Remembered your password?{' '}
+        <button type="button" className="font-bold text-royal-900 underline dark:text-blue-400" onClick={onLogin}>
+          Back to sign in
+        </button>
+      </p>
+    </form>
+  );
+}
+
+function ResetForm({ initialEmail, onDone, onLogin }) {
+  const { resetPassword } = useAuth();
+  const [rootError, setRootError] = useState('');
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting }
+  } = useForm({
+    resolver: zodResolver(resetSchema),
+    defaultValues: { email: initialEmail || '', code: '', newPassword: '', confirmPassword: '' }
+  });
+
+  const onSubmit = async (values) => {
+    setRootError('');
+    try {
+      await resetPassword({ email: values.email, code: values.code, newPassword: values.newPassword });
+      onDone(values.email);
+    } catch (error) {
+      setRootError(getApiError(error, 'Unable to reset password'));
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <div className="mb-5 text-center">
+        <div className="text-3xl mb-1">🛡️</div>
+        <h3 className="font-heading text-xl font-extrabold text-slate-900 dark:text-white">Set a new password</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter the code from your email and choose a strong new password.</p>
+      </div>
+      {rootError && <div className="form-error-banner">{rootError}</div>}
+      <FormField label="Email Address" htmlFor="reset-email" error={errors.email?.message} required>
+        <input id="reset-email" type="email" className="form-control" autoComplete="email" {...register('email')} />
+      </FormField>
+      <FormField label="6-Digit Reset Code" htmlFor="reset-code" error={errors.code?.message} required>
+        <input id="reset-code" type="text" inputMode="numeric" maxLength={6} className="form-control text-center font-mono text-xl font-bold tracking-[0.4em]" placeholder="000000" {...register('code')} />
+      </FormField>
+      <FormField label="New Password" htmlFor="reset-password" error={errors.newPassword?.message} hint="At least 8 characters with a letter and number" required>
+        <PasswordInput id="reset-password" register={register('newPassword')} error={errors.newPassword?.message} autoComplete="new-password" />
+      </FormField>
+      <FormField label="Confirm New Password" htmlFor="reset-confirm" error={errors.confirmPassword?.message} required>
+        <input id="reset-confirm" type="password" className="form-control" placeholder="Repeat new password" autoComplete="new-password" {...register('confirmPassword')} />
+      </FormField>
+      <Button type="submit" loading={isSubmitting} className="w-full rounded-2xl py-3 text-sm font-bold">
+        {isSubmitting ? 'Resetting password...' : 'Reset Password ✓'}
+      </Button>
+      <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
+        <button type="button" className="font-bold text-royal-900 underline dark:text-blue-400" onClick={onLogin}>
+          Back to sign in
+        </button>
+      </p>
+    </form>
+  );
+}
+
+export default function AuthModal() {
+  const { authModal, closeAuth } = useModal();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
+
+  const [step, setStep] = useState('LOGIN');
+  const [prefillEmail, setPrefillEmail] = useState('');
+  const [challenge, setChallenge] = useState(null);
+
+  useEffect(() => {
+    if (!authModal.open) return;
+    setStep(authModal.mode || 'LOGIN');
+    setPrefillEmail(authModal.email || '');
+    setChallenge(null);
+  }, [authModal.open, authModal.mode, authModal.email]);
+
+  const handleVerified = (user) => {
+    closeAuth();
+    queryClient.invalidateQueries();
+    showToast(`Welcome, ${user.fullName?.split(' ')[0] || 'friend'}!`, 'success');
+    const from = location.state?.from;
+    navigate(from || homePathForRole(user.role), { replace: true });
+  };
+
+  const titles = {
+    LOGIN: 'Sign In',
+    REGISTER: 'Create Account',
+    OTP: 'Email Verification',
+    FORGOT: 'Forgot Password',
+    RESET: 'Reset Password'
+  };
+
+  return (
+    <Modal
+      open={authModal.open}
+      onClose={closeAuth}
+      title={titles[step] || 'Account'}
+      subtitle="Secure access to your Saral Sewa account"
+      maxWidth="max-w-lg"
+    >
+      {step === 'LOGIN' && (
+        <LoginForm
+          initialEmail={prefillEmail}
+          onChallenge={(data) => {
+            setChallenge(data);
+            setStep('OTP');
+          }}
+          onForgot={() => setStep('FORGOT')}
+          onRegister={() => setStep('REGISTER')}
+        />
+      )}
+      {step === 'REGISTER' && (
+        <RegisterForm
+          onChallenge={(data) => {
+            setChallenge(data);
+            setStep('OTP');
+          }}
+          onLogin={() => setStep('LOGIN')}
+        />
+      )}
+      {step === 'OTP' && challenge && (
+        <OtpForm
+          challenge={challenge}
+          onBack={() => setStep(challenge.purpose === 'REGISTER' ? 'REGISTER' : 'LOGIN')}
+          onVerified={handleVerified}
+        />
+      )}
+      {step === 'FORGOT' && (
+        <ForgotForm
+          onSent={(email) => {
+            setPrefillEmail(email);
+            setStep('RESET');
+            showToast('If an active account exists for this email, a reset code has been sent.', 'info');
+          }}
+          onLogin={() => setStep('LOGIN')}
+        />
+      )}
+      {step === 'RESET' && (
+        <ResetForm
+          initialEmail={prefillEmail}
+          onDone={(email) => {
+            setPrefillEmail(email);
+            setStep('LOGIN');
+            showToast('Password reset successfully. Please sign in with your new password.', 'success');
+          }}
+          onLogin={() => setStep('LOGIN')}
+        />
+      )}
+    </Modal>
+  );
+}
