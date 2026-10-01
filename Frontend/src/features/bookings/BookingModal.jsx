@@ -203,3 +203,207 @@ export default function BookingModal({ open, onClose, initialService = null, ini
               Close
             </Button>
             <Button variant="outline" onClick={goToTrack}>
+              Track Booking
+            </Button>
+            <Button onClick={goToBookings}>View My Bookings →</Button>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} noValidate>
+          {rootError && <div className="form-error-banner">{rootError}</div>}
+
+          {selectedProvider && (
+            <div className="mb-4 flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50/70 p-3 dark:border-blue-900 dark:bg-royal-950/40">
+              <div className="text-2xl">{selectedProvider.category?.icon || '👷'}</div>
+              <div className="flex-1 text-xs">
+                <div className="font-bold text-slate-800 dark:text-slate-100">
+                  Booking with {selectedProvider.fullName}
+                  {selectedProvider.isVerified ? ' ✓' : ''}
+                </div>
+                <div className="text-slate-500 dark:text-slate-400">
+                  {selectedProvider.category?.name} • {selectedProvider.city}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+            <FormField label="Service" htmlFor="booking-service" error={fieldErrors.serviceId} required>
+              <select
+                id="booking-service"
+                className="form-control"
+                value={serviceId}
+                onChange={(event) => setServiceId(event.target.value)}
+              >
+                <option value="">Select a service</option>
+                {(selectedProvider ? filteredServices : services).map((service) => (
+                  <option key={service.id} value={service.id}>
+                    {service.category?.icon || '🛠️'} {service.name} — {formatNpr(service.basePrice)}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+
+            {!selectedProvider && (
+              <FormField
+                label="Technician"
+                htmlFor="booking-provider"
+                hint="Leave as auto-assign and we will pick the best available technician in your city."
+              >
+                <select
+                  id="booking-provider"
+                  className="form-control"
+                  value={providerId}
+                  onChange={(event) => {
+                    setProviderId(event.target.value);
+                    setSlotId('');
+                  }}
+                >
+                  <option value="">Auto-assign best available</option>
+                  {selectedService?.categoryId && (
+                    <option value="" disabled>
+                      — Choose from technicians on the home page for a specific pro —
+                    </option>
+                  )}
+                </select>
+              </FormField>
+            )}
+          </div>
+
+          {selectedProvider && slots.length > 0 && (
+            <FormField label="Available Time Slots" htmlFor="booking-slot" hint="Pick a published slot or choose any custom time below.">
+              <select id="booking-slot" className="form-control" value={slotId} onChange={(event) => applySlot(event.target.value)}>
+                <option value="">Custom date &amp; time</option>
+                {slots.map((slot) => (
+                  <option key={slot.id} value={slot.id}>
+                    {slot.date} • {slot.startTime} – {slot.endTime}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          )}
+
+          <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+            <FormField label="Preferred Date" htmlFor="booking-date" error={fieldErrors.scheduledDate} required>
+              <input
+                id="booking-date"
+                type="date"
+                min={todayKathmandu()}
+                className="form-control"
+                value={scheduledDate}
+                onChange={(event) => handleDateChange(event.target.value)}
+              />
+            </FormField>
+            <FormField label="Preferred Time" htmlFor="booking-time" error={fieldErrors.scheduledTime} required>
+              <input
+                id="booking-time"
+                type="time"
+                className="form-control"
+                value={scheduledTime}
+                onChange={(event) => handleTimeChange(event.target.value)}
+              />
+            </FormField>
+          </div>
+
+          <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+            <FormField label="City" htmlFor="booking-city" error={fieldErrors.city} required>
+              <select id="booking-city" className="form-control" value={city} onChange={(event) => setCity(event.target.value)}>
+                {CITIES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+            <FormField label="Complete Address" htmlFor="booking-address" error={fieldErrors.address} required>
+              <input
+                id="booking-address"
+                type="text"
+                className="form-control"
+                placeholder="House no., street, area / landmark"
+                value={address}
+                onChange={(event) => setAddress(event.target.value)}
+              />
+            </FormField>
+          </div>
+
+          <FormField label="Problem Description (optional)" htmlFor="booking-notes" error={fieldErrors.notes}>
+            <textarea
+              id="booking-notes"
+              rows="2"
+              className="form-control"
+              placeholder="Briefly describe the issue so the technician can bring the right tools."
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+            />
+          </FormField>
+
+          <label className="mb-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-3 dark:border-amber-900 dark:bg-amber-950/30">
+            <input
+              type="checkbox"
+              className="mt-1 h-4 w-4 accent-royal-900"
+              checked={isEmergency}
+              onChange={(event) => setIsEmergency(event.target.checked)}
+            />
+            <span className="text-xs">
+              <span className="block font-bold text-amber-800 dark:text-amber-300">
+                ⚡ Emergency Priority Dispatch (+{formatNpr(EMERGENCY_FEE)})
+              </span>
+              <span className="text-slate-600 dark:text-slate-400">
+                Prioritize my request for urgent issues like active leaks or electrical faults.
+              </span>
+            </span>
+          </label>
+
+          <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60">
+            <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Payment Method</div>
+            <div className="payment-card selected flex items-center gap-3">
+              <span className="text-xl">💵</span>
+              <div className="flex-1 text-xs">
+                <div className="font-bold text-slate-800 dark:text-slate-100">Cash on Service</div>
+                <div className="text-slate-500 dark:text-slate-400">Pay the technician in cash after the job is done.</div>
+              </div>
+              <span className="badge badge-success">Selected</span>
+            </div>
+          </div>
+
+          <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900/60">
+            <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Price Breakdown</div>
+            <div className="space-y-1.5 text-sm">
+              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+                <span>Service base price</span>
+                <span>{selectedService ? formatNpr(basePrice) : '—'}</span>
+              </div>
+              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+                <span>Standard visit fee</span>
+                <span>{formatNpr(VISIT_FEE)}</span>
+              </div>
+              {isEmergency && (
+                <div className="flex justify-between text-amber-700 dark:text-amber-300">
+                  <span>Emergency dispatch fee</span>
+                  <span>{formatNpr(emergencyFee)}</span>
+                </div>
+              )}
+              <div className="mt-2 flex justify-between border-t border-slate-200 pt-2 font-heading text-base font-extrabold text-royal-900 dark:border-slate-700 dark:text-blue-300">
+                <span>Total payable in cash</span>
+                <span>{selectedService ? formatNpr(totalPrice) : '—'}</span>
+              </div>
+            </div>
+            <p className="mt-2 text-[11px] text-slate-400">
+              Final price is calculated and locked by the server when you confirm this booking.
+            </p>
+          </div>
+
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="outline" onClick={onClose} disabled={submitting}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={submitting}>
+              {submitting ? 'Confirming booking...' : `Confirm Booking — ${selectedService ? formatNpr(totalPrice) : 'Cash'}`}
+            </Button>
+          </div>
+        </form>
+      )}
+    </Modal>
+  );
+}
