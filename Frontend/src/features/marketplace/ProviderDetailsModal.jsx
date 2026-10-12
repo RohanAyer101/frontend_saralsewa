@@ -76,3 +76,81 @@ export default function ProviderDetailsModal({ providerId, open, onClose, onBook
               {provider.bio || 'Experienced home service specialist.'}
             </p>
           </div>
+
+          {provider.reviews?.length > 0 && (
+            <div className="mb-4">
+              <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Customer Reviews ({provider.reviewCount})
+              </div>
+              <div className="max-h-48 space-y-2 overflow-y-auto pr-1">
+                {provider.reviews.map((review) => (
+                  <div
+                    key={review.id}
+                    className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/70"
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-slate-700 dark:text-slate-200">{review.customerName}</span>
+                      <span className="font-bold text-amber-500">{'⭐'.repeat(review.rating)}</span>
+                    </div>
+                    {review.comment && (
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{review.comment}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="mb-4">
+            <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Available Slots — pick one or book with your own time
+            </div>
+            {slots.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-slate-300 p-3 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                No published slots right now. You can still request this technician and choose a preferred date and time.
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {slots.slice(0, 8).map((slot) => {
+                  const isSelected = selectedSlot?.id === slot.id;
+                  return (
+                    <button
+                      key={slot.id}
+                      type="button"
+                      onClick={() => setSelectedSlot(isSelected ? null : slot)}
+                      className={`rounded-xl border px-3 py-2 text-left text-xs transition-all ${
+                        isSelected
+                          ? 'border-royal-900 bg-blue-50 font-bold dark:bg-royal-950/60'
+                          : 'border-slate-200 bg-white hover:border-royal-900 dark:border-slate-700 dark:bg-slate-800'
+                      }`}
+                    >
+                      <div className="font-semibold text-slate-800 dark:text-slate-100">{formatDate(slot.date)}</div>
+                      <div className="text-slate-500 dark:text-slate-400">
+                        {formatTime(slot.startTime)} – {formatTime(slot.endTime)}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="outline" onClick={onClose}>
+              Close
+            </Button>
+            {canBook ? (
+              <Button onClick={() => handleBook(selectedSlot)}>
+                {selectedSlot ? `Book for ${formatDate(selectedSlot.date)} →` : 'Book This Technician →'}
+              </Button>
+            ) : (
+              <div className="text-center text-xs text-slate-500 dark:text-slate-400 sm:text-right">
+                Sign in as a customer to book this technician.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+}
