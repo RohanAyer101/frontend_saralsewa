@@ -192,3 +192,196 @@ export default function BookingsPage() {
                       {booking.provider?.isVerified ? ' ✓' : ''}
                     </span>
                     <span>📍 {booking.city}</span>
+                  </div>
+                </div>
+                <div className="flex flex-col items-start gap-2 sm:items-end">
+                  <div className="text-right">
+                    <div className="font-heading text-lg font-black text-royal-900 dark:text-blue-400">
+                      {formatNpr(booking.totalPrice)}
+                    </div>
+                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      💵 Cash • {booking.paymentStatus === 'COLLECTED' ? 'Paid' : 'Pay after service'}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => setExpandedId(isExpanded ? null : booking.id)}
+                    >
+                      {isExpanded ? 'Hide Details' : 'View Details'}
+                    </button>
+                    {canCancel && (
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        loading={cancellingId === booking.id}
+                        onClick={() => handleCancel(booking)}
+                      >
+                        Cancel
+                      </Button>
+                    )}
+                    {canReview && (
+                      <Button size="sm" onClick={() => openReview(booking)}>
+                        ⭐ Review
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {isExpanded && (
+                <div className="fade-in border-t border-slate-100 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-900/40 sm:p-5">
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                    <div>
+                      <TrackingResult
+                        booking={{
+                          bookingCode: booking.bookingCode,
+                          status: booking.status,
+                          service: {
+                            name: booking.service?.name,
+                            categoryName: booking.service?.categoryName,
+                            categoryIcon: booking.service?.categoryIcon
+                          },
+                          scheduledDate: booking.scheduledDate,
+                          scheduledTime: booking.scheduledTime,
+                          city: booking.city,
+                          isEmergency: booking.isEmergency,
+                          totalPrice: booking.totalPrice,
+                          provider: booking.provider,
+                          statusHistory: booking.statusHistory
+                        }}
+                      />
+                    </div>
+                    <div className="space-y-3">
+                      <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-slate-800/70">
+                        <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          Service Address &amp; Contact
+                        </div>
+                        <div className="text-slate-700 dark:text-slate-200">📍 {booking.address}</div>
+                        <div className="mt-2 text-slate-700 dark:text-slate-200">
+                          👷 {booking.provider?.fullName}
+                          {booking.provider?.isVerified ? ' • CTEVT Verified' : ''}
+                        </div>
+                        {booking.provider?.phone && ACTIVE_STATUSES.includes(booking.status) && (
+                          <a
+                            href={`tel:${booking.provider.phone}`}
+                            className="btn btn-outline btn-sm mt-3"
+                          >
+                            📞 Call Technician: {booking.provider.phone}
+                          </a>
+                        )}
+                        {booking.notes && (
+                          <div className="mt-3 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">
+                            📝 {booking.notes}
+                          </div>
+                        )}
+                        {booking.cancellationReason && (
+                          <div className="mt-3 rounded-lg bg-red-50 p-2.5 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+                            Cancelled: {booking.cancellationReason}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-slate-800/70">
+                        <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          Price Breakdown
+                        </div>
+                        <div className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                          <div className="flex justify-between">
+                            <span>Base price</span>
+                            <span>{formatNpr(booking.basePrice)}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Visit fee</span>
+                            <span>{formatNpr(booking.visitFee)}</span>
+                          </div>
+                          {booking.emergencyFee > 0 && (
+                            <div className="flex justify-between">
+                              <span>Emergency fee</span>
+                              <span>{formatNpr(booking.emergencyFee)}</span>
+                            </div>
+                          )}
+                          <div className="flex justify-between border-t border-slate-200 pt-1 font-bold text-royal-900 dark:border-slate-700 dark:text-blue-300">
+                            <span>Total</span>
+                            <span>{formatNpr(booking.totalPrice)}</span>
+                          </div>
+                        </div>
+                        <Link
+                          to={`/track?code=${encodeURIComponent(booking.bookingCode)}`}
+                          className="mt-3 inline-block text-xs font-bold text-royal-900 underline dark:text-blue-400"
+                        >
+                          Open public tracking page →
+                        </Link>
+                      </div>
+
+                      {booking.review && (
+                        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-sm dark:border-amber-900 dark:bg-amber-950/30">
+                          <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                            Your Review
+                          </div>
+                          <div className="text-amber-500">{'⭐'.repeat(booking.review.rating)}</div>
+                          {booking.review.comment && (
+                            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{booking.review.comment}</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+
+      <Modal
+        open={Boolean(reviewTarget)}
+        onClose={() => setReviewTarget(null)}
+        title="⭐ Rate Your Service"
+        subtitle={reviewTarget ? `${reviewTarget.service?.name} • ${reviewTarget.provider?.fullName}` : undefined}
+      >
+        <form onSubmit={submitReview}>
+          {reviewError && <div className="form-error-banner">{reviewError}</div>}
+          <FormField label="Your Rating" required>
+            <div className="flex items-center gap-2" role="radiogroup" aria-label="Rating">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={rating === value}
+                  aria-label={`${value} star${value > 1 ? 's' : ''}`}
+                  onClick={() => setRating(value)}
+                  className={`text-3xl transition-transform hover:scale-110 ${value <= rating ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600'}`}
+                >
+                  ★
+                </button>
+              ))}
+              <span className="ml-2 text-xs font-bold text-slate-500">{rating} / 5</span>
+            </div>
+          </FormField>
+          <FormField label="Your Review (optional)" htmlFor="review-comment">
+            <textarea
+              id="review-comment"
+              rows="3"
+              maxLength={1000}
+              className="form-control"
+              placeholder="How was the technician's work and punctuality?"
+              value={comment}
+              onChange={(event) => setComment(event.target.value)}
+            />
+          </FormField>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setReviewTarget(null)} disabled={submittingReview}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={submittingReview}>
+              Publish Review
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
