@@ -160,3 +160,165 @@ export default function HomePage() {
                   <div>
                     <span className="block text-[11px] font-semibold text-slate-400">Base Price</span>
                     <div className="font-heading text-xl font-black text-royal-900 dark:text-blue-400">
+                      {formatNpr(service.basePrice)}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primary rounded-xl bg-royal-900 px-4 py-2 text-xs font-bold text-white shadow-md transition-all hover:bg-royal-800"
+                    onClick={() => openBookingForService(service)}
+                  >
+                    Book Now →
+                  </button>
+                </div>
+              </article>
+            ))}
+          {!servicesLoading && filteredServices.length === 0 && (
+            <div className="col-span-full">
+              <EmptyState
+                icon="🔍"
+                title="No services found matching your search."
+                description='Try searching for "leak", "pipe", "wiring", "mcb", "ac" or switch the category.'
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Providers */}
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h3 className="font-heading text-xl font-extrabold text-slate-900 dark:text-white">
+              Verified CTEVT Technicians Near You
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Government license checked, background verified master technicians.
+            </p>
+          </div>
+          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+            ✓ Admin Approved Profiles
+          </span>
+        </div>
+        <div className="mb-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {providersLoading &&
+            [1, 2, 3].map((item) => <div key={item} className="skeleton h-56 w-full" />)}
+          {!providersLoading &&
+            filteredProviders.map((provider) => (
+              <article
+                key={provider.id}
+                className="card flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all hover:shadow-xl dark:border-slate-700 dark:bg-slate-800/90"
+              >
+                <div>
+                  <div className="mb-3 flex items-center gap-3.5">
+                    <div className="flex h-14 w-14 flex-none items-center justify-center rounded-2xl bg-royal-900 text-lg font-black text-white">
+                      {initials(provider.fullName)}
+                    </div>
+                    <div className="flex-grow">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="text-base font-bold text-slate-900 dark:text-white">{provider.fullName}</h4>
+                        <span className="flex items-center gap-0.5 text-xs font-bold text-amber-500">
+                          ⭐ {provider.averageRating || 'New'}
+                        </span>
+                      </div>
+                      <div className="text-xs font-semibold text-royal-900 dark:text-blue-400">
+                        {provider.category?.icon} {provider.category?.name}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-400">
+                        📍 {provider.city || 'Nepal'} • {provider.experienceYears} yrs exp
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mb-3">
+                    {provider.isVerified ? (
+                      <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        🛡️ CTEVT Verified
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                        ⏳ Verification in progress
+                      </span>
+                    )}
+                    <span className="ml-2 text-[11px] text-slate-400">{provider.completedJobs} jobs done</span>
+                  </div>
+                  <p className="mb-4 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{provider.bio}</p>
+                </div>
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-700/60">
+                  <div>
+                    <span className="block text-[10px] text-slate-400">Customer Rating</span>
+                    <div className="text-sm font-black text-slate-900 dark:text-white">
+                      {provider.averageRating ? `${provider.averageRating} / 5` : 'No reviews yet'}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      className="btn btn-outline rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                      onClick={() => setDetailsProviderId(provider.id)}
+                    >
+                      View Profile
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary rounded-xl bg-royal-900 px-3 py-1.5 text-xs font-bold text-white shadow transition-all hover:bg-royal-800"
+                      onClick={() => openBookingForProvider(provider)}
+                    >
+                      Book Now
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          {!providersLoading && filteredProviders.length === 0 && (
+            <div className="col-span-full">
+              <EmptyState
+                icon="👷"
+                title="No verified technicians available for this filter."
+                description="Try another category or city, or clear the search."
+              />
+            </div>
+          )}
+        </div>
+
+        {/* How it works */}
+        <div className="mb-10 rounded-3xl border border-slate-200 bg-slate-100/90 p-8 dark:border-slate-700/80 dark:bg-slate-800/60">
+          <h3 className="mb-2 text-center font-heading text-2xl font-black text-slate-900 dark:text-white">
+            How Saral Sewa Works Across Nepal
+          </h3>
+          <p className="mx-auto mb-8 max-w-lg text-center text-sm text-slate-500 dark:text-slate-400">
+            Simple, transparent, and certified home repairs in 3 quick steps.
+          </p>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+            {[
+              ['1', 'Select Service & Slot', 'Pick a required repair or hire a verified technician at transparent NPR rates.'],
+              ['2', 'Technician Dispatched', 'A CTEVT licensed technician reaches your home equipped with tools and spares.'],
+              ['3', 'Inspect, Pay Cash & Warranty', 'Pay cash after satisfaction, with 7-day re-service warranty protection.']
+            ].map(([step, title, text]) => (
+              <div key={step} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-lg font-black text-royal-900">
+                  {step}
+                </div>
+                <h4 className="mb-1 text-base font-bold text-slate-900 dark:text-white">{title}</h4>
+                <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">{text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <ProviderDetailsModal
+        providerId={detailsProviderId}
+        open={Boolean(detailsProviderId)}
+        onClose={() => setDetailsProviderId(null)}
+        onBook={openBookingForProvider}
+        canBook={user?.role === 'CUSTOMER'}
+      />
+
+      <BookingModal
+        open={bookingState.open}
+        onClose={closeBooking}
+        initialService={bookingState.service}
+        initialProvider={bookingState.provider}
+        initialSlot={bookingState.slot}
+      />
+    </>
+  );
+}
