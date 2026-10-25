@@ -54,3 +54,58 @@ export default function NotificationsPage() {
     }
   };
 
+  return (
+    <div className="container mx-auto max-w-3xl px-4 py-8">
+      <PageHeader
+        eyebrow="Inbox"
+        title="🔔 Notifications"
+        description={unreadCount ? `You have ${unreadCount} unread notification${unreadCount > 1 ? 's' : ''}.` : 'You are all caught up.'}
+        actions={
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={handleReadAll}
+            disabled={unreadCount === 0}
+          >
+            Mark all as read
+          </button>
+        }
+      />
+
+      {isLoading && <Spinner label="Loading notifications..." />}
+      {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load notifications')}</div>}
+      {!isLoading && !isError && notifications.length === 0 && (
+        <EmptyState icon="🔕" title="No notifications yet" description="Booking updates and account alerts will appear here." />
+      )}
+
+      <div className="space-y-2">
+        {notifications.map((notification) => (
+          <button
+            key={notification.id}
+            type="button"
+            onClick={() => handleRead(notification)}
+            className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-all ${
+              notification.isRead
+                ? 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/70'
+                : 'border-blue-200 bg-blue-50/70 shadow-sm dark:border-blue-900 dark:bg-royal-950/40'
+            }`}
+          >
+            <span className="text-xl" aria-hidden="true">
+              {TYPE_ICONS[notification.type] || '🔔'}
+            </span>
+            <span className="flex-1">
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-bold text-slate-900 dark:text-white">{notification.title}</span>
+                {!notification.isRead && <span className="badge badge-info">New</span>}
+              </span>
+              <span className="mt-1 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                {notification.message}
+              </span>
+              <span className="mt-1 block text-[11px] text-slate-400">{formatDateTime(notification.createdAt)}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
