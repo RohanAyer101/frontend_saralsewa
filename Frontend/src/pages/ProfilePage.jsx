@@ -95,3 +95,100 @@ export default function ProfilePage() {
       await changePassword({ currentPassword: values.currentPassword, newPassword: values.newPassword });
       showToast('Password changed. Please sign in again with your new password.', 'success');
       navigate('/', { replace: true });
+    } catch (error) {
+      setPasswordError(getApiError(error, 'Unable to change password'));
+      const details = getApiErrorDetails(error);
+      Object.entries(details).forEach(([field, message]) => passwordForm.setError(field, { message }));
+    }
+  };
+
+  if (!user) return null;
+
+  return (
+    <div className="container mx-auto max-w-4xl px-4 py-8">
+      <PageHeader
+        eyebrow="Account"
+        title="👤 Profile & Settings"
+        description="Manage your personal details and account security."
+      />
+
+      <div className="mb-6 flex flex-col items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800/90 sm:flex-row sm:items-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-royal-900 text-xl font-black text-white">
+          {initials(user.fullName)}
+        </div>
+        <div className="flex-1">
+          <div className="font-heading text-xl font-extrabold text-slate-900 dark:text-white">{user.fullName}</div>
+          <div className="text-sm text-slate-500 dark:text-slate-400">{user.email}</div>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            <span className="badge badge-info">{ROLE_LABELS[user.role] || user.role}</span>
+            {user.emailVerified && <span className="badge badge-success">✓ Email verified</span>}
+            {user.providerProfile && (
+              <span className={`badge ${user.providerProfile.approvalStatus === 'APPROVED' ? 'badge-success' : user.providerProfile.approvalStatus === 'REJECTED' ? 'badge-danger' : 'badge-warning'}`}>
+                {user.providerProfile.categoryName} • {user.providerProfile.approvalStatus.replace('_', ' ')}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800/90">
+          <h2 className="mb-4 font-heading text-lg font-extrabold text-slate-900 dark:text-white">Personal Information</h2>
+          <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} noValidate>
+            {profileError && <div className="form-error-banner">{profileError}</div>}
+            <FormField label="Full Name" htmlFor="profile-name" error={profileForm.formState.errors.fullName?.message} required>
+              <input id="profile-name" type="text" className="form-control" autoComplete="name" {...profileForm.register('fullName')} />
+            </FormField>
+            <FormField label="Email Address" htmlFor="profile-email" hint="Email is used for sign-in and cannot be changed here.">
+              <input id="profile-email" type="email" className="form-control opacity-70" value={user.email} readOnly disabled />
+            </FormField>
+            <FormField label="Mobile Number" htmlFor="profile-phone" error={profileForm.formState.errors.phone?.message}>
+              <input id="profile-phone" type="tel" className="form-control" placeholder="98XXXXXXXX" autoComplete="tel" {...profileForm.register('phone')} />
+            </FormField>
+            <FormField label="City" htmlFor="profile-city" error={profileForm.formState.errors.city?.message}>
+              <select id="profile-city" className="form-control" {...profileForm.register('city')}>
+                <option value="">Select city</option>
+                {CITIES.map((city) => (
+                  <option key={city} value={city}>
+                    {city}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+            <Button type="submit" loading={profileForm.formState.isSubmitting}>
+              Save Changes
+            </Button>
+          </form>
+        </section>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800/90">
+          <h2 className="mb-1 font-heading text-lg font-extrabold text-slate-900 dark:text-white">Change Password</h2>
+          <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
+            Changing your password signs you out of all devices, including this one.
+          </p>
+          <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)} noValidate>
+            {passwordError && <div className="form-error-banner">{passwordError}</div>}
+            <FormField label="Current Password" htmlFor="current-password" error={passwordForm.formState.errors.currentPassword?.message} required>
+              <input id="current-password" type="password" className="form-control" autoComplete="current-password" {...passwordForm.register('currentPassword')} />
+            </FormField>
+            <FormField
+              label="New Password"
+              htmlFor="new-password"
+              error={passwordForm.formState.errors.newPassword?.message}
+              hint="At least 8 characters with a letter and a number"
+              required
+            >
+              <input id="new-password" type="password" className="form-control" autoComplete="new-password" {...passwordForm.register('newPassword')} />
+            </FormField>
+            <FormField label="Confirm New Password" htmlFor="confirm-password" error={passwordForm.formState.errors.confirmPassword?.message} required>
+              <input id="confirm-password" type="password" className="form-control" autoComplete="new-password" {...passwordForm.register('confirmPassword')} />
+            </FormField>
+            <Button type="submit" variant="outline" loading={passwordForm.formState.isSubmitting}>
+              Update Password
+            </Button>
+          </form>
+        </section>
+      </div>
+    </div>
+  );
+}
