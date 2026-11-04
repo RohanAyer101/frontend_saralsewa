@@ -106,3 +106,110 @@ export default function AdminBookings() {
         </select>
       </div>
 
+      {isLoading && <Spinner label="Loading bookings..." />}
+      {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load bookings')}</div>}
+      {!isLoading && !isError && items.length === 0 && (
+        <EmptyState icon="📅" title="No bookings match these filters" description="Try another status or search term." />
+      )}
+
+      {!isLoading && !isError && items.length > 0 && (
+        <div className="table-responsive">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Booking</th>
+                <th>Customer</th>
+                <th>Technician</th>
+                <th>Schedule</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th className="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((booking) => {
+                const meta = BOOKING_STATUS[booking.status] || { label: booking.status, badge: 'info' };
+                const isTerminal = TERMINAL.includes(booking.status);
+                return (
+                  <tr key={booking.id}>
+                    <td>
+                      <div className="font-mono text-xs font-bold text-royal-900 dark:text-blue-400">
+                        {booking.bookingCode}
+                      </div>
+                      <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                        {booking.service?.categoryIcon} {booking.service?.name}
+                      </div>
+                      {booking.isEmergency && <span className="badge badge-danger mt-1">⚡ Emergency</span>}
+                    </td>
+                    <td>
+                      <div className="text-xs font-bold text-slate-700 dark:text-slate-200">{booking.customer?.fullName}</div>
+                      <div className="text-[11px] text-slate-400">{booking.customer?.email}</div>
+                      <div className="text-[11px] text-slate-400">📍 {booking.city}</div>
+                    </td>
+                    <td>
+                      <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                        {booking.provider?.fullName}
+                        {booking.provider?.isVerified ? ' ✓' : ''}
+                      </div>
+                      <div className="text-[11px] text-slate-400">{booking.provider?.phone}</div>
+                    </td>
+                    <td className="whitespace-nowrap text-xs">
+                      {formatDate(booking.scheduledDate)}
+                      <div className="text-slate-400">{formatTime(booking.scheduledTime)}</div>
+                    </td>
+                    <td className="whitespace-nowrap text-xs">
+                      <span className="font-bold text-slate-800 dark:text-slate-100">{formatNpr(booking.totalPrice)}</span>
+                      <div className="text-slate-400">💵 {booking.paymentStatus === 'COLLECTED' ? 'Collected' : 'Pending'}</div>
+                    </td>
+                    <td>
+                      <span className={`badge badge-${meta.badge}`}>{meta.label}</span>
+                    </td>
+                    <td className="text-right">
+                      {isTerminal ? (
+                        <span className="text-[11px] text-slate-400">Closed</span>
+                      ) : (
+                        <div className="flex justify-end gap-1.5">
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            disabled={busyId === booking.id}
+                            onClick={() => complete(booking)}
+                          >
+                            Complete
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-danger btn-sm"
+                            disabled={busyId === booking.id}
+                            onClick={() => setCancelTarget(booking)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Pagination pagination={data?.pagination} onPageChange={setPage} />
+
+      <ReasonModal
+        open={Boolean(cancelTarget)}
+        onClose={() => setCancelTarget(null)}
+        title={`Cancel booking ${cancelTarget?.bookingCode || ''}?`}
+        description="The customer and technician will be notified and the booking will be closed as Cancelled."
+        label="Cancellation Reason"
+        placeholder="Explain why this booking is being cancelled by admin..."
+        confirmLabel="Cancel Booking"
+        danger
+        loading={Boolean(cancelTarget && busyId === cancelTarget.id)}
+        onConfirm={submitCancel}
+      />
+    </div>
+  );
+}
