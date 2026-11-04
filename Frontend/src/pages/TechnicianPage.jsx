@@ -333,3 +333,338 @@ function SlotsTab({ approved }) {
       await refresh();
       showToast('Slot removed.', 'success');
     } catch (err) {
+      showToast(getApiError(err, 'Unable to remove slot'), 'danger');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  if (!approved) {
+    return (
+      <div className="fade-in rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        Availability slots can be managed once your technician profile is approved by an administrator.
+      </div>
+    );
+  }
+
+  return (
+    <div className="fade-in grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <section className="card lg:col-span-1">
+        <h3 className="mb-1 font-heading text-lg font-extrabold text-slate-900 dark:text-white">Add Availability</h3>
+        <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
+          Publish bookable time windows so customers can schedule you directly.
+        </p>
+        <form onSubmit={handleAdd}>
+          {formError && <div className="form-error-banner">{formError}</div>}
+          <FormField label="Date" htmlFor="slot-date" required>
+            <input id="slot-date" type="date" min={todayKathmandu()} className="form-control" value={date} onChange={(event) => setDate(event.target.value)} />
+          </FormField>
+          <div className="grid grid-cols-2 gap-3">
+            <FormField label="Start Time" htmlFor="slot-start" required>
+              <input id="slot-start" type="time" className="form-control" value={startTime} onChange={(event) => setStartTime(event.target.value)} />
+            </FormField>
+            <FormField label="End Time" htmlFor="slot-end" required>
+              <input id="slot-end" type="time" className="form-control" value={endTime} onChange={(event) => setEndTime(event.target.value)} />
+            </FormField>
+          </div>
+          <Button type="submit" loading={saving} className="w-full">
+            + Add Slot
+          </Button>
+        </form>
+      </section>
+
+      <section className="lg:col-span-2">
+        <h3 className="mb-3 font-heading text-lg font-extrabold text-slate-900 dark:text-white">My Published Slots</h3>
+        {isLoading && <Spinner label="Loading slots..." />}
+        {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load slots')}</div>}
+        {!isLoading && !isError && slots.length === 0 && (
+          <EmptyState icon="🗓️" title="No slots published" description="Add your first availability window using the form." />
+        )}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {slots.map((slot) => (
+            <div
+              key={slot.id}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/90"
+            >
+              <div>
+                <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{formatDate(slot.date)}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  {formatTime(slot.startTime)} – {formatTime(slot.endTime)}
+                </div>
+                <span className={`badge mt-1.5 ${slot.isBooked ? 'badge-info' : 'badge-success'}`}>
+                  {slot.isBooked ? 'Booked' : 'Available'}
+                </span>
+              </div>
+              {!slot.isBooked && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  loading={deletingId === slot.id}
+                  onClick={() => handleDelete(slot)}
+                >
+                  Remove
+                </Button>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function DocumentsTab() {
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
+  const confirm = useConfirm();
+  const [type, setType] = useState('CTEVT_LICENSE');
+  const [file, setFile] = useState(null);
+  const [formError, setFormError] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+
+  const { data: documents = [], isLoading, isError, error } = useQuery({
+    queryKey: queryKeys.myDocuments,
+    queryFn: fetchMyDocuments
+  });
+
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.myDocuments });
+    queryClient.invalidateQueries({ queryKey: queryKeys.providerDashboard });
+  };
+
+  const handleUpload = async (event) => {
+    event.preventDefault();
+    setFormError('');
+    if (!file) {
+      setFormError('Choose a PDF, JPG, PNG or WEBP file to upload.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setFormError('File is larger than the 5 MB limit.');
+      return;
+    }
+    setUploading(true);
+    try {
+      await uploadDocument({ type, file });
+      setFile(null);
+      event.target.reset();
+      await refresh();
+      showToast('Document uploaded and queued for verification.', 'success');
+    } catch (err) {
+      setFormError(getApiError(err, 'Unable to upload document'));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleDelete = async (document) => {
+    const ok = await confirm({
+      title: 'Remove this document?',
+      message: `${document.originalName} will be permanently removed from your profile.`,
+      confirmLabel: 'Remove Document',
+      danger: true
+    });
+    if (!ok) return;
+    setDeletingId(document.id);
+    try {
+      await deleteDocument(document.id);
+      await refresh();
+      showToast('Document removed.', 'success');
+    } catch (err) {
+      showToast(getApiError(err, 'Unable to remove document'), 'danger');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleView = async (document) => {
+    try {
+      await openPrivateDocument(document.id);
+    } catch (err) {
+      showToast(getApiError(err, 'Unable to open document'), 'danger');
+    }
+  };
+
+  return (
+    <div className="fade-in grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <section className="card lg:col-span-1">
+        <h3 className="mb-1 font-heading text-lg font-extrabold text-slate-900 dark:text-white">Upload Verification Document</h3>
+        <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
+          Private uploads — only you and authorized administrators can view these files.
+        </p>
+        <form onSubmit={handleUpload}>
+          {formError && <div className="form-error-banner">{formError}</div>}
+          <FormField label="Document Type" htmlFor="doc-type" required>
+            <select id="doc-type" className="form-control" value={type} onChange={(event) => setType(event.target.value)}>
+              {DOCUMENT_TYPES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </FormField>
+          <FormField label="File (PDF, JPG, PNG, WEBP • max 5 MB)" htmlFor="doc-file" required>
+            <input
+              id="doc-file"
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+              className="form-control"
+              onChange={(event) => setFile(event.target.files?.[0] || null)}
+            />
+          </FormField>
+          <Button type="submit" loading={uploading} className="w-full">
+            Upload Document
+          </Button>
+        </form>
+      </section>
+
+      <section className="lg:col-span-2">
+        <h3 className="mb-3 font-heading text-lg font-extrabold text-slate-900 dark:text-white">My Documents</h3>
+        {isLoading && <Spinner label="Loading documents..." />}
+        {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load documents')}</div>}
+        {!isLoading && !isError && documents.length === 0 && (
+          <EmptyState icon="📄" title="No documents uploaded" description="Upload your CTEVT license and citizenship certificate." />
+        )}
+        <div className="space-y-3">
+          {documents.map((document) => {
+            const status = DOCUMENT_STATUS[document.verificationStatus] || { label: document.verificationStatus, badge: 'info' };
+            return (
+              <div
+                key={document.id}
+                className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/90 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{document.originalName}</span>
+                    <span className={`badge badge-${status.badge}`}>{status.label}</span>
+                  </div>
+                  <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    {DOCUMENT_TYPE_LABELS[document.type] || document.type} • {formatFileSize(document.size)} •{' '}
+                    {formatDate(document.createdAt)}
+                  </div>
+                  {document.reviewNote && (
+                    <div className="mt-1 text-xs text-red-600 dark:text-red-400">Reviewer note: {document.reviewNote}</div>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={() => handleView(document)}>
+                    View
+                  </Button>
+                  {document.verificationStatus !== 'VERIFIED' && (
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      loading={deletingId === document.id}
+                      onClick={() => handleDelete(document)}
+                    >
+                      Remove
+                    </Button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export default function TechnicianPage() {
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
+  const confirm = useConfirm();
+  const [tab, setTab] = useState('overview');
+  const [updatingId, setUpdatingId] = useState(null);
+
+  const dashboardQuery = useQuery({ queryKey: queryKeys.providerDashboard, queryFn: fetchProviderDashboard });
+  const bookingsQuery = useQuery({ queryKey: queryKeys.bookings, queryFn: fetchBookings });
+
+  const dashboard = dashboardQuery.data;
+  const approved = dashboard?.profile?.approvalStatus === 'APPROVED';
+
+  const handleAdvance = async (booking, nextStatus) => {
+    const nextLabel = BOOKING_STATUS[nextStatus]?.label || nextStatus;
+    const ok = await confirm({
+      title: 'Update job status?',
+      message: `Mark ${booking.bookingCode} as "${nextLabel}"? The customer will be notified.`,
+      confirmLabel: `Yes, mark ${nextLabel}`
+    });
+    if (!ok) return;
+    setUpdatingId(booking.id);
+    try {
+      await updateBookingStatus({ id: booking.id, status: nextStatus });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.bookings });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.providerDashboard });
+      showToast(`Job marked as ${nextLabel}.`, 'success');
+    } catch (err) {
+      showToast(getApiError(err, 'Unable to update job status'), 'danger');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  if (dashboardQuery.isLoading) {
+    return (
+      <div className="container mx-auto max-w-6xl px-4 py-8">
+        <Spinner label="Loading technician portal..." />
+      </div>
+    );
+  }
+
+  if (dashboardQuery.isError) {
+    return (
+      <div className="container mx-auto max-w-6xl px-4 py-8">
+        <div className="form-error-banner">{getApiError(dashboardQuery.error, 'Unable to load technician portal')}</div>
+      </div>
+    );
+  }
+
+  const activeJobs = (bookingsQuery.data || []).filter((booking) => ACTIVE_STATUSES.includes(booking.status)).length;
+
+  return (
+    <div className="container mx-auto max-w-6xl px-4 py-8">
+      <PageHeader
+        eyebrow="Technician Portal"
+        title={`🛠️ Welcome, ${dashboard.profile.fullName.split(' ')[0]}`}
+        description={`${dashboard.profile.category?.icon} ${dashboard.profile.category?.name} • ${dashboard.profile.city || 'Nepal'}`}
+        actions={
+          <>
+            <span className="badge badge-info">{activeJobs} Active Jobs</span>
+            {dashboard.profile.isVerified && <span className="badge badge-success">✓ CTEVT Verified</span>}
+          </>
+        }
+      />
+
+      <div className="tab-scroll" role="tablist" aria-label="Technician portal sections">
+        {TABS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.key}
+            className={`tab-btn ${tab === item.key ? 'active' : ''}`}
+            onClick={() => setTab(item.key)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'overview' && <OverviewTab dashboard={dashboard} onGoTo={setTab} />}
+      {tab === 'jobs' && (
+        <JobsTab
+          bookings={bookingsQuery.data || []}
+          isLoading={bookingsQuery.isLoading}
+          isError={bookingsQuery.isError}
+          error={bookingsQuery.error}
+          onAdvance={handleAdvance}
+          updatingId={updatingId}
+        />
+      )}
+      {tab === 'slots' && <SlotsTab approved={approved} />}
+      {tab === 'documents' && <DocumentsTab />}
+    </div>
+  );
+}
