@@ -274,3 +274,279 @@ export default function AdminCatalog() {
                 <th>Service</th>
                 <th>Category</th>
                 <th>Base Price</th>
+                <th>Duration</th>
+                <th>Status</th>
+                <th className="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {services.map((service) => (
+                <tr key={service.id}>
+                  <td className="font-mono text-xs">{service.code}</td>
+                  <td>
+                    <div className="font-bold text-slate-800 dark:text-slate-100">{service.name}</div>
+                    <div className="max-w-xs truncate text-xs text-slate-400">{service.description}</div>
+                  </td>
+                  <td className="text-xs">
+                    {service.category?.icon} {service.category?.name}
+                  </td>
+                  <td className="whitespace-nowrap font-bold">{formatNpr(service.basePrice)}</td>
+                  <td className="whitespace-nowrap text-xs">{service.estimatedMinutes} mins</td>
+                  <td>
+                    <span className={`badge ${service.isActive ? 'badge-success' : 'badge-danger'}`}>
+                      {service.isActive ? 'Active' : 'Inactive'}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="flex justify-end gap-1.5">
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => openEditService(service)}>
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        disabled={busyId === service.id}
+                        onClick={() => toggleServiceActive(service)}
+                      >
+                        {service.isActive ? 'Deactivate' : 'Activate'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        disabled={busyId === service.id}
+                        onClick={() => removeService(service)}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {services.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="text-center text-xs text-slate-500">
+                    No services yet. Add your first service.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {section === 'categories' && !categoriesQuery.isLoading && (
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {categories.map((category) => (
+            <article
+              key={category.id}
+              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/90"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="text-3xl">{category.icon}</div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-heading text-base font-extrabold text-slate-900 dark:text-white">{category.name}</h3>
+                      <span className={`badge ${category.isActive ? 'badge-success' : 'badge-danger'}`}>
+                        {category.isActive ? 'Active' : 'Inactive'}
+                      </span>
+                    </div>
+                    <div className="font-mono text-[11px] text-slate-400">{category.code}</div>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{category.description}</p>
+                    <div className="mt-2 text-[11px] text-slate-400">
+                      {category.serviceCount} services • {category.providerCount} providers • sort #{category.sortOrder}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap justify-end gap-1.5">
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => openEditCategory(category)}>
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  disabled={busyId === category.id}
+                  onClick={() => toggleCategoryActive(category)}
+                >
+                  {category.isActive ? 'Deactivate' : 'Activate'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  disabled={busyId === category.id}
+                  onClick={() => removeCategory(category)}
+                >
+                  Remove
+                </button>
+              </div>
+            </article>
+          ))}
+          {categories.length === 0 && <div className="text-xs text-slate-500">No categories yet.</div>}
+        </div>
+      )}
+
+      {/* Category modal */}
+      <Modal
+        open={Boolean(categoryModal)}
+        onClose={() => setCategoryModal(null)}
+        title={categoryModal?.mode === 'edit' ? 'Edit Category' : 'Add Category'}
+      >
+        <form onSubmit={submitCategory}>
+          {formError && <div className="form-error-banner">{formError}</div>}
+          <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+            <FormField label="Code" htmlFor="cat-code" hint={categoryModal?.mode === 'edit' ? 'Code cannot be changed' : 'e.g. PAINTING'} required={categoryModal?.mode === 'create'}>
+              <input
+                id="cat-code"
+                type="text"
+                className="form-control uppercase"
+                value={categoryForm.code}
+                disabled={categoryModal?.mode === 'edit'}
+                onChange={(event) => setCategoryForm((prev) => ({ ...prev, code: event.target.value }))}
+              />
+            </FormField>
+            <FormField label="Icon (emoji)" htmlFor="cat-icon">
+              <input
+                id="cat-icon"
+                type="text"
+                className="form-control"
+                maxLength={16}
+                value={categoryForm.icon}
+                onChange={(event) => setCategoryForm((prev) => ({ ...prev, icon: event.target.value }))}
+              />
+            </FormField>
+          </div>
+          <FormField label="Name" htmlFor="cat-name" required>
+            <input
+              id="cat-name"
+              type="text"
+              className="form-control"
+              value={categoryForm.name}
+              onChange={(event) => setCategoryForm((prev) => ({ ...prev, name: event.target.value }))}
+            />
+          </FormField>
+          <FormField label="Description" htmlFor="cat-desc">
+            <textarea
+              id="cat-desc"
+              rows="2"
+              className="form-control"
+              value={categoryForm.description}
+              onChange={(event) => setCategoryForm((prev) => ({ ...prev, description: event.target.value }))}
+            />
+          </FormField>
+          <FormField label="Sort Order" htmlFor="cat-sort">
+            <input
+              id="cat-sort"
+              type="number"
+              min="0"
+              max="999"
+              className="form-control"
+              value={categoryForm.sortOrder}
+              onChange={(event) => setCategoryForm((prev) => ({ ...prev, sortOrder: event.target.value }))}
+            />
+          </FormField>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setCategoryModal(null)} disabled={saving}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={saving}>
+              {categoryModal?.mode === 'edit' ? 'Save Changes' : 'Create Category'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Service modal */}
+      <Modal
+        open={Boolean(serviceModal)}
+        onClose={() => setServiceModal(null)}
+        title={serviceModal?.mode === 'edit' ? 'Edit Service' : 'Add Service'}
+        maxWidth="max-w-xl"
+      >
+        <form onSubmit={submitService}>
+          {formError && <div className="form-error-banner">{formError}</div>}
+          <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+            <FormField label="Category" htmlFor="svc-category" required>
+              <select
+                id="svc-category"
+                className="form-control"
+                value={serviceForm.categoryId}
+                onChange={(event) => setServiceForm((prev) => ({ ...prev, categoryId: event.target.value }))}
+              >
+                <option value="">Select category</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.icon} {category.name}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+            <FormField label="Code" htmlFor="svc-code" hint={serviceModal?.mode === 'edit' ? 'Code cannot be changed' : 'e.g. SRV-PLUMB-04'} required={serviceModal?.mode === 'create'}>
+              <input
+                id="svc-code"
+                type="text"
+                className="form-control uppercase"
+                value={serviceForm.code}
+                disabled={serviceModal?.mode === 'edit'}
+                onChange={(event) => setServiceForm((prev) => ({ ...prev, code: event.target.value }))}
+              />
+            </FormField>
+          </div>
+          <FormField label="Service Name" htmlFor="svc-name" required>
+            <input
+              id="svc-name"
+              type="text"
+              className="form-control"
+              value={serviceForm.name}
+              onChange={(event) => setServiceForm((prev) => ({ ...prev, name: event.target.value }))}
+            />
+          </FormField>
+          <FormField label="Description" htmlFor="svc-desc">
+            <textarea
+              id="svc-desc"
+              rows="2"
+              className="form-control"
+              value={serviceForm.description}
+              onChange={(event) => setServiceForm((prev) => ({ ...prev, description: event.target.value }))}
+            />
+          </FormField>
+          <div className="grid grid-cols-2 gap-3">
+            <FormField label="Base Price (NPR)" htmlFor="svc-price" required>
+              <input
+                id="svc-price"
+                type="number"
+                min="0"
+                max="100000"
+                className="form-control"
+                value={serviceForm.basePrice}
+                onChange={(event) => setServiceForm((prev) => ({ ...prev, basePrice: event.target.value }))}
+              />
+            </FormField>
+            <FormField label="Estimated Minutes" htmlFor="svc-mins">
+              <input
+                id="svc-mins"
+                type="number"
+                min="15"
+                max="600"
+                className="form-control"
+                value={serviceForm.estimatedMinutes}
+                onChange={(event) => setServiceForm((prev) => ({ ...prev, estimatedMinutes: event.target.value }))}
+              />
+            </FormField>
+          </div>
+          <p className="mb-3 text-[11px] text-slate-400">
+            Standard visit fee (NPR 150) and emergency fee (NPR 100) are added automatically at booking time.
+          </p>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setServiceModal(null)} disabled={saving}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={saving}>
+              {serviceModal?.mode === 'edit' ? 'Save Changes' : 'Create Service'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
