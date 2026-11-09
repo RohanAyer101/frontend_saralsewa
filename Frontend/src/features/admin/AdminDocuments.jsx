@@ -97,3 +97,102 @@ export default function AdminDocuments() {
           }}
         />
         <select
+          className="form-control md:w-48"
+          value={status}
+          onChange={(event) => {
+            setStatus(event.target.value);
+            setPage(1);
+          }}
+          aria-label="Filter by verification status"
+        >
+          <option value="">All Documents</option>
+          <option value="PENDING">Pending Review</option>
+          <option value="VERIFIED">Verified</option>
+          <option value="REJECTED">Rejected</option>
+        </select>
+      </div>
+
+      {isLoading && <Spinner label="Loading documents..." />}
+      {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load documents')}</div>}
+      {!isLoading && !isError && items.length === 0 && (
+        <EmptyState icon="📄" title="No documents in this view" description="Provider verification documents will appear here." />
+      )}
+
+      <div className="space-y-3">
+        {items.map((document) => {
+          const statusMeta = DOCUMENT_STATUS[document.verificationStatus] || { label: document.verificationStatus, badge: 'info' };
+          const approval = APPROVAL_STATUS[document.provider?.approvalStatus] || { label: document.provider?.approvalStatus, badge: 'info' };
+          return (
+            <article
+              key={document.id}
+              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/90"
+            >
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{document.originalName}</span>
+                    <span className={`badge badge-${statusMeta.badge}`}>{statusMeta.label}</span>
+                    <span className="badge badge-info">{DOCUMENT_TYPE_LABELS[document.type] || document.type}</span>
+                  </div>
+                  <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    👷 {document.provider?.fullName} ({document.provider?.categoryName}) • 📍 {document.provider?.city || 'Nepal'} •{' '}
+                    {document.provider?.email}
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                    <span>
+                      {formatFileSize(document.size)} • Uploaded {formatDate(document.createdAt)}
+                    </span>
+                    <span className={`badge badge-${approval.badge}`}>Provider: {approval.label}</span>
+                  </div>
+                  {document.reviewNote && (
+                    <div className="mt-1.5 text-xs text-red-600 dark:text-red-400">Reviewer note: {document.reviewNote}</div>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => view(document)}>
+                    👁️ View File
+                  </button>
+                  {document.verificationStatus !== 'VERIFIED' && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      disabled={busyId === document.id}
+                      onClick={() => verify(document)}
+                    >
+                      ✓ Verify
+                    </button>
+                  )}
+                  {document.verificationStatus !== 'REJECTED' && (
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-sm"
+                      disabled={busyId === document.id}
+                      onClick={() => setRejectTarget(document)}
+                    >
+                      Reject
+                    </button>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <Pagination pagination={data?.pagination} onPageChange={setPage} />
+
+      <ReasonModal
+        open={Boolean(rejectTarget)}
+        onClose={() => setRejectTarget(null)}
+        title={`Reject ${rejectTarget?.originalName || 'document'}?`}
+        description="The provider will be notified with your note and asked to upload a valid document."
+        label="Rejection Reason"
+        placeholder="e.g. The license number is not legible. Please upload a clearer scan."
+        confirmLabel="Reject Document"
+        danger
+        loading={Boolean(rejectTarget && busyId === rejectTarget.id)}
+        onConfirm={submitReject}
+      />
+    </div>
+  );
+}
