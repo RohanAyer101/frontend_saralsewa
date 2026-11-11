@@ -1,0 +1,73 @@
+import { useQuery } from '@tanstack/react-query';
+import Spinner from '../../components/ui/Spinner.jsx';
+import { fetchAdminStats } from './adminApi.js';
+import { BOOKING_STATUS } from '../../lib/constants.js';
+import { formatDate, formatNpr, formatTime } from '../../lib/formatters.js';
+import { getApiError } from '../../lib/errors.js';
+import { queryKeys } from '../../lib/queryKeys.js';
+
+export default function AdminOverview({ onGoTo }) {
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: queryKeys.adminStats,
+    queryFn: fetchAdminStats
+  });
+
+  if (isLoading) return <Spinner label="Loading platform statistics..." />;
+  if (isError) return <div className="form-error-banner">{getApiError(error, 'Unable to load statistics')}</div>;
+
+  const { stats, categoryStats = [], recentBookings = [], bookingsByStatus = {} } = data || {};
+  const maxCategoryBookings = Math.max(1, ...categoryStats.map((item) => item.bookings || 0));
+
+  return (
+    <div className="fade-in">
+      <div className="stats-grid">
+        {[
+          ['👥', stats.totalUsers, 'Total Users'],
+          ['🏠', stats.customers, 'Customers'],
+          ['👷', stats.providers, 'Providers'],
+          ['✅', stats.approvedProviders, 'Approved Providers'],
+          ['📅', stats.totalBookings, 'Total Bookings'],
+          ['⚡', stats.activeBookings, 'Active Bookings'],
+          ['💰', formatNpr(stats.totalRevenue), 'Completed Revenue (Cash)'],
+          ['⭐', stats.averageRating ? `${stats.averageRating} / 5` : '—', `Avg Rating (${stats.reviewCount})`]
+        ].map(([icon, value, label]) => (
+          <div key={label} className="stat-box">
+            <div className="stat-icon">{icon}</div>
+            <div>
+              <div className="stat-val">{value}</div>
+              <div className="stat-lbl">{label}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Action required */}
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <button
+          type="button"
+          onClick={() => onGoTo('providers')}
+          className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-left transition-all hover:shadow-md dark:border-amber-900 dark:bg-amber-950/30"
+        >
+          <div className="text-2xl font-black text-amber-700 dark:text-amber-300">{stats.pendingProviders}</div>
+          <div className="text-xs font-bold text-amber-800 dark:text-amber-200">Provider applications awaiting approval →</div>
+        </button>
+        <button
+          type="button"
+          onClick={() => onGoTo('documents')}
+          className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-left transition-all hover:shadow-md dark:border-blue-900 dark:bg-royal-950/40"
+        >
+          <div className="text-2xl font-black text-royal-900 dark:text-blue-300">{stats.pendingDocuments}</div>
+          <div className="text-xs font-bold text-royal-900 dark:text-blue-200">Documents awaiting verification →</div>
+        </button>
+        <button
+          type="button"
+          onClick={() => onGoTo('users')}
+          className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition-all hover:shadow-md dark:border-slate-700 dark:bg-slate-800/60"
+        >
+          <div className="text-2xl font-black text-slate-800 dark:text-slate-100">{stats.blockedUsers}</div>
+          <div className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            Blocked accounts • {stats.hiddenReviews} hidden reviews →
+          </div>
+        </button>
+      </div>
+
