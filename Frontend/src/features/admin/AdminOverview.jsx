@@ -71,3 +71,76 @@ export default function AdminOverview({ onGoTo }) {
         </button>
       </div>
 
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <section className="card">
+          <h3 className="mb-3 font-heading text-lg font-extrabold text-slate-900 dark:text-white">Bookings by Category</h3>
+          {categoryStats.length === 0 ? (
+            <p className="text-xs text-slate-500">No categories yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {categoryStats.map((category) => (
+                <div key={category.id}>
+                  <div className="mb-1 flex items-center justify-between text-xs">
+                    <span className="font-bold text-slate-700 dark:text-slate-200">
+                      {category.icon} {category.name}
+                    </span>
+                    <span className="text-slate-500 dark:text-slate-400">
+                      {category.bookings} bookings • {formatNpr(category.revenue)}
+                    </span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+                    <div
+                      className="h-full rounded-full bg-royal-900 dark:bg-blue-500"
+                      style={{ width: `${Math.round(((category.bookings || 0) / maxCategoryBookings) * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-700">
+            {Object.entries(BOOKING_STATUS).map(([key, meta]) => (
+              <span key={key} className={`badge badge-${meta.badge}`}>
+                {meta.label}: {bookingsByStatus[key] || 0}
+              </span>
+            ))}
+          </div>
+        </section>
+
+        <section className="card">
+          <h3 className="mb-3 font-heading text-lg font-extrabold text-slate-900 dark:text-white">Recent Bookings</h3>
+          {recentBookings.length === 0 ? (
+            <p className="text-xs text-slate-500">No bookings yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {recentBookings.map((booking) => {
+                const status = BOOKING_STATUS[booking.status] || { label: booking.status, badge: 'info' };
+                return (
+                  <div
+                    key={booking.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-700 dark:bg-slate-800/60"
+                  >
+                    <div>
+                      <div className="font-mono font-bold text-royal-900 dark:text-blue-400">{booking.bookingCode}</div>
+                      <div className="mt-0.5 text-slate-600 dark:text-slate-300">
+                        {booking.service?.name} • {booking.customer?.fullName}
+                      </div>
+                      <div className="text-slate-400">
+                        {formatDate(booking.scheduledDate)} at {formatTime(booking.scheduledTime)}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className={`badge badge-${status.badge}`}>{status.label}</span>
+                      <div className="mt-1 font-bold text-slate-700 dark:text-slate-200">{formatNpr(booking.totalPrice)}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
