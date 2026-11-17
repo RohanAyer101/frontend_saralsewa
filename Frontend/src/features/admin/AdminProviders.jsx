@@ -97,3 +97,102 @@ export default function AdminProviders() {
         >
           <option value="">All Applications</option>
           <option value="PENDING">Pending Approval</option>
+          <option value="APPROVED">Approved</option>
+          <option value="REJECTED">Rejected</option>
+        </select>
+      </div>
+
+      {isLoading && <Spinner label="Loading providers..." />}
+      {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load providers')}</div>}
+      {!isLoading && !isError && items.length === 0 && (
+        <EmptyState icon="👷" title="No provider applications in this view" description="Try another status filter or search term." />
+      )}
+
+      <div className="space-y-3">
+        {items.map((provider) => {
+          const approval = APPROVAL_STATUS[provider.approvalStatus] || { label: provider.approvalStatus, badge: 'info' };
+          const userStatus = USER_STATUS[provider.userStatus] || { label: provider.userStatus, badge: 'info' };
+          return (
+            <article
+              key={provider.id}
+              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/90 sm:p-5"
+            >
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-heading text-lg font-extrabold text-slate-900 dark:text-white">
+                      {provider.fullName}
+                    </h3>
+                    <span className={`badge badge-${approval.badge}`}>{approval.label}</span>
+                    {provider.isVerified && <span className="badge badge-success">✓ CTEVT Verified</span>}
+                    {provider.userStatus !== 'ACTIVE' && <span className={`badge badge-${userStatus.badge}`}>{userStatus.label}</span>}
+                  </div>
+                  <div className="mt-1 text-xs font-semibold text-royal-900 dark:text-blue-400">
+                    {provider.category?.icon} {provider.category?.name} • {provider.experienceYears} yrs experience • 📍 {provider.city || 'Nepal'}
+                  </div>
+                  <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    {provider.email} {provider.phone ? `• ${provider.phone}` : ''} • Applied {formatDate(provider.createdAt)}
+                  </div>
+                  <p className="mt-2 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">
+                    {provider.bio || 'No bio provided.'}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 dark:bg-slate-700">
+                      📄 {provider.documentsCount} document{provider.documentsCount === 1 ? '' : 's'}
+                      {provider.pendingDocumentsCount > 0 ? ` (${provider.pendingDocumentsCount} pending)` : ''}
+                    </span>
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 dark:bg-slate-700">
+                      ⭐ {provider.averageRating || 'New'} ({provider.reviewCount} reviews)
+                    </span>
+                  </div>
+                  {provider.rejectionReason && (
+                    <div className="mt-2 rounded-lg bg-red-50 p-2.5 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+                      Rejection reason: {provider.rejectionReason}
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2 lg:flex-col">
+                  {provider.approvalStatus !== 'APPROVED' && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      disabled={busyId === provider.id}
+                      onClick={() => approve(provider)}
+                    >
+                      {busyId === provider.id ? 'Working...' : '✓ Approve'}
+                    </button>
+                  )}
+                  {provider.approvalStatus !== 'REJECTED' && (
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-sm"
+                      disabled={busyId === provider.id}
+                      onClick={() => setRejectTarget(provider)}
+                    >
+                      {provider.approvalStatus === 'APPROVED' ? 'Revoke / Reject' : 'Reject'}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <Pagination pagination={data?.pagination} onPageChange={setPage} />
+
+      <ReasonModal
+        open={Boolean(rejectTarget)}
+        onClose={() => setRejectTarget(null)}
+        title={`Reject ${rejectTarget?.fullName || 'provider'}?`}
+        description="The provider will be notified with your reason and removed from the marketplace."
+        label="Rejection Reason"
+        placeholder="e.g. CTEVT license document is unreadable. Please re-upload."
+        confirmLabel="Reject Application"
+        danger
+        loading={Boolean(rejectTarget && busyId === rejectTarget.id)}
+        onConfirm={submitRejection}
+      />
+    </div>
+  );
+}
