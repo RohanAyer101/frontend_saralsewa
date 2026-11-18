@@ -62,3 +62,66 @@ export default function AdminReviews() {
           className="form-control w-48"
           value={visibility}
           onChange={(event) => {
+            setVisibility(event.target.value);
+            setPage(1);
+          }}
+          aria-label="Filter by visibility"
+        >
+          <option value="">All Reviews</option>
+          <option value="VISIBLE">Visible</option>
+          <option value="HIDDEN">Hidden</option>
+        </select>
+      </div>
+
+      {isLoading && <Spinner label="Loading reviews..." />}
+      {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load reviews')}</div>}
+      {!isLoading && !isError && items.length === 0 && (
+        <EmptyState icon="⭐" title="No reviews in this view" description="Customer reviews will appear here once submitted." />
+      )}
+
+      <div className="space-y-3">
+        {items.map((review) => (
+          <article
+            key={review.id}
+            className={`rounded-2xl border p-4 shadow-sm ${
+              review.isVisible
+                ? 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/90'
+                : 'border-red-200 bg-red-50/60 dark:border-red-900 dark:bg-red-950/20'
+            }`}
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-bold text-amber-500">{'⭐'.repeat(review.rating)}</span>
+                  <span className={`badge ${review.isVisible ? 'badge-success' : 'badge-danger'}`}>
+                    {review.isVisible ? 'Visible' : 'Hidden'}
+                  </span>
+                  <span className="font-mono text-xs text-slate-400">{review.booking?.bookingCode}</span>
+                </div>
+                {review.comment && (
+                  <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">“{review.comment}”</p>
+                )}
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                  <span>👤 {review.customer?.fullName} ({review.customer?.email})</span>
+                  <span>👷 {review.provider?.fullName} • {review.provider?.categoryName}</span>
+                  <span>🛠️ {review.booking?.serviceName}</span>
+                  <span>📅 {formatDate(review.createdAt)}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className={`btn btn-sm ${review.isVisible ? 'btn-danger' : 'btn-outline'}`}
+                disabled={busyId === review.id}
+                onClick={() => toggle(review)}
+              >
+                {busyId === review.id ? 'Working...' : review.isVisible ? 'Hide Review' : 'Restore Review'}
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <Pagination pagination={data?.pagination} onPageChange={setPage} />
+    </div>
+  );
+}
