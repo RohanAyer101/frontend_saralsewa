@@ -91,3 +91,96 @@ export default function AdminUsers() {
               {label}
             </option>
           ))}
+        </select>
+        <select
+          className="form-control md:w-40"
+          value={filters.status}
+          onChange={(event) => setFilters((prev) => ({ ...prev, status: event.target.value, page: 1 }))}
+          aria-label="Filter by status"
+        >
+          <option value="">All Statuses</option>
+          <option value="ACTIVE">Active</option>
+          <option value="BLOCKED">Blocked</option>
+          <option value="PENDING_VERIFICATION">Pending Verification</option>
+        </select>
+      </div>
+
+      {isLoading && <Spinner label="Loading users..." />}
+      {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load users')}</div>}
+      {!isLoading && !isError && items.length === 0 && (
+        <EmptyState icon="👥" title="No users match these filters" description="Try a different role, status or search." />
+      )}
+
+      {!isLoading && !isError && items.length > 0 && (
+        <div className="table-responsive">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>City</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th className="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => {
+                const status = USER_STATUS[item.status] || { label: item.status, badge: 'info' };
+                const isAdmin = item.role === 'ADMIN';
+                const isSelf = item.id === currentUser?.id;
+                return (
+                  <tr key={item.id}>
+                    <td>
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-royal-900 text-xs font-bold text-white">
+                          {initials(item.fullName)}
+                        </span>
+                        <div>
+                          <div className="font-bold text-slate-800 dark:text-slate-100">{item.fullName}</div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400">{item.email}</div>
+                          {item.phone && <div className="text-xs text-slate-400">{item.phone}</div>}
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span className={`badge ${isAdmin ? 'badge-danger' : item.role === 'PROVIDER' ? 'badge-warning' : 'badge-info'}`}>
+                        {ROLE_LABELS[item.role] || item.role}
+                      </span>
+                      {item.providerProfile && (
+                        <div className="mt-1 text-[11px] text-slate-400">
+                          {item.providerProfile.category?.name} • {item.providerProfile.approvalStatus}
+                        </div>
+                      )}
+                    </td>
+                    <td>{item.city || '—'}</td>
+                    <td>
+                      <span className={`badge badge-${status.badge}`}>{status.label}</span>
+                    </td>
+                    <td className="whitespace-nowrap text-xs">{formatDate(item.createdAt)}</td>
+                    <td className="text-right">
+                      {isAdmin || isSelf ? (
+                        <span className="text-[11px] text-slate-400">Protected</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className={`btn btn-sm ${item.status === 'BLOCKED' ? 'btn-outline' : 'btn-danger'}`}
+                          disabled={busyId === item.id}
+                          onClick={() => toggleStatus(item)}
+                        >
+                          {busyId === item.id ? 'Working...' : item.status === 'BLOCKED' ? 'Activate' : 'Block'}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Pagination pagination={data?.pagination} onPageChange={(page) => setFilters((prev) => ({ ...prev, page }))} />
+    </div>
+  );
+}
