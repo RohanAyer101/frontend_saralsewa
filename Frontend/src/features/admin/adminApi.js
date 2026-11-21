@@ -60,3 +60,64 @@ export async function verifyDocument({ id, verificationStatus, note = '' }) {
   return response.data.data.document;
 }
 
+export async function fetchAdminCategories() {
+  const response = await api.get('/admin/categories');
+  return response.data.data.categories;
+}
+
+export async function createCategory(payload) {
+  const response = await api.post('/admin/categories', payload);
+  return response.data.data.category;
+}
+
+export async function updateCategory({ id, ...payload }) {
+  const response = await api.patch(`/admin/categories/${id}`, payload);
+  return response.data.data.category;
+}
+
+export async function deleteCategory(id) {
+  await api.delete(`/admin/categories/${id}`);
+}
+
+export async function fetchAdminServices() {
+  const response = await api.get('/admin/services');
+  return response.data.data.services;
+}
+
+export async function createService(payload) {
+  const response = await api.post('/admin/services', payload);
+  return response.data.data.service;
+}
+
+export async function updateService({ id, ...payload }) {
+  const response = await api.patch(`/admin/services/${id}`, payload);
+  return response.data.data.service;
+}
+
+export async function deleteService(id) {
+  await api.delete(`/admin/services/${id}`);
+}
+
+export async function fetchAuditLogs(params = {}) {
+  const response = await api.get('/admin/audit-logs', { params });
+  return response.data.data;
+}
+
+export async function downloadAdminExport(resource, format) {
+  const response = await api.get(`/admin/exports/${resource}`, {
+    params: { format },
+    responseType: 'blob'
+  });
+  const blob = new Blob([response.data], {
+    type: format === 'json' ? 'application/json' : 'text/csv;charset=utf-8'
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const date = new Date().toISOString().slice(0, 10);
+  link.href = url;
+  link.download = `${resource}-${date}.${format}`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
