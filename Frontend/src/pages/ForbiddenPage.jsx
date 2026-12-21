@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
+import { RiForbidLine } from 'react-icons/ri';
 
 export default function ForbiddenPage({ message = 'You do not have permission to access this page.' }) {
   return (
     <div className="container mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center">
-      <div className="mb-4 text-6xl" aria-hidden="true">
-        🚫
+      <div className="mb-4 text-6xl text-red-500" aria-hidden="true">
+        <RiForbidLine />
       </div>
       <div className="mb-2 font-heading text-5xl font-black text-royal-900 dark:text-blue-400">403</div>
       <h1 className="mb-2 font-heading text-2xl font-extrabold text-slate-900 dark:text-white">Access Denied</h1>

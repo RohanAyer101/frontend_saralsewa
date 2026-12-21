@@ -12,6 +12,13 @@ import { APPROVAL_STATUS, DOCUMENT_STATUS, DOCUMENT_TYPE_LABELS } from '../../li
 import { formatDate, formatFileSize } from '../../lib/formatters.js';
 import { getApiError } from '../../lib/errors.js';
 import { queryKeys } from '../../lib/queryKeys.js';
+import {
+  RiCheckLine,
+  RiEyeLine,
+  RiFileTextLine,
+  RiMapPinLine,
+  RiUserStarLine
+} from 'react-icons/ri';
 
 export default function AdminDocuments() {
   const queryClient = useQueryClient();
@@ -115,7 +122,7 @@ export default function AdminDocuments() {
       {isLoading && <Spinner label="Loading documents..." />}
       {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load documents')}</div>}
       {!isLoading && !isError && items.length === 0 && (
-        <EmptyState icon="📄" title="No documents in this view" description="Provider verification documents will appear here." />
+        <EmptyState icon={<RiFileTextLine />} title="No documents in this view" description="Provider verification documents will appear here." />
       )}
 
       <div className="space-y-3">
@@ -134,9 +141,16 @@ export default function AdminDocuments() {
                     <span className={`badge badge-${statusMeta.badge}`}>{statusMeta.label}</span>
                     <span className="badge badge-info">{DOCUMENT_TYPE_LABELS[document.type] || document.type}</span>
                   </div>
-                  <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    👷 {document.provider?.fullName} ({document.provider?.categoryName}) • 📍 {document.provider?.city || 'Nepal'} •{' '}
-                    {document.provider?.email}
+                  <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1">
+                      <RiUserStarLine className="inline-icon" aria-hidden="true" /> {document.provider?.fullName} ({document.provider?.categoryName})
+                    </span>
+                    <span>•</span>
+                    <span className="inline-flex items-center gap-1">
+                      <RiMapPinLine className="inline-icon" aria-hidden="true" /> {document.provider?.city || 'Nepal'}
+                    </span>
+                    <span>•</span>
+                    <span>{document.provider?.email}</span>
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
                     <span>
@@ -150,7 +164,7 @@ export default function AdminDocuments() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => view(document)}>
-                    👁️ View File
+                    <RiEyeLine className="inline-icon" aria-hidden="true" /> View File
                   </button>
                   {document.verificationStatus !== 'VERIFIED' && (
                     <button
@@ -159,7 +173,7 @@ export default function AdminDocuments() {
                       disabled={busyId === document.id}
                       onClick={() => verify(document)}
                     >
-                      ✓ Verify
+                      <RiCheckLine className="inline-icon" aria-hidden="true" /> Verify
                     </button>
                   )}
                   {document.verificationStatus !== 'REJECTED' && (

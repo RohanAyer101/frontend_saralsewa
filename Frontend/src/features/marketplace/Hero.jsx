@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CITIES } from '../../lib/constants.js';
+import {
+  RiCheckboxCircleLine,
+  RiFlashlightLine,
+  RiMapPinLine,
+  RiPriceTag3Line,
+  RiSearchLine,
+  RiShieldCheckLine
+} from 'react-icons/ri';
 
 export default function Hero({ searchQuery, onSearchChange, selectedCity, onCityChange }) {
   const navigate = useNavigate();
@@ -17,7 +25,9 @@ export default function Hero({ searchQuery, onSearchChange, selectedCity, onCity
     <section className="hero-simple relative overflow-hidden border-b border-slate-200/80 px-4 py-14 dark:border-slate-800">
       <div className="container mx-auto max-w-5xl text-center">
         <div className="mb-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-blue-200 bg-blue-100/80 px-3 py-1.5 text-xs font-bold text-royal-900 dark:border-blue-800 dark:bg-royal-950/60 dark:text-blue-300">
-          <span>🇳🇵 Nepal&apos;s #1 Verified Home Maintenance Platform</span>
+          <span className="inline-flex items-center gap-1.5">
+            <RiMapPinLine className="inline-icon" aria-hidden="true" /> Nepal&apos;s #1 Verified Home Maintenance Platform
+          </span>
           <span className="rounded-full bg-royal-900 px-2 py-0.5 text-[10px] text-white">CTEVT Certified</span>
         </div>
 
@@ -33,7 +43,7 @@ export default function Hero({ searchQuery, onSearchChange, selectedCity, onCity
         <div className="search-box-simple mx-auto mb-6 flex max-w-3xl flex-col items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/90 p-2 shadow-xl backdrop-blur-md dark:border-slate-700 dark:bg-slate-800/90 sm:flex-row sm:p-3">
           <div className="flex w-full flex-grow items-center gap-3 px-3">
             <span className="text-lg text-slate-400" aria-hidden="true">
-              🔍
+              <RiSearchLine className="h-5 w-5" />
             </span>
             <input
               type="search"
@@ -51,7 +61,7 @@ export default function Hero({ searchQuery, onSearchChange, selectedCity, onCity
               onChange={(event) => onCityChange(event.target.value)}
               aria-label="Filter by city"
             >
-              <option value="ALL">📍 All Locations</option>
+              <option value="ALL">All Locations</option>
               {CITIES.map((city) => (
                 <option key={city} value={city}>
                   {city}
@@ -86,17 +96,17 @@ export default function Hero({ searchQuery, onSearchChange, selectedCity, onCity
 
         <div className="value-props-bar mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            ['🛡️', 'CTEVT Verified Techs'],
-            ['🏷️', 'Transparent NPR Pricing'],
-            ['⚡', 'Fast Emergency Dispatch'],
-            ['✅', '7-Day Re-Service Guarantee']
-          ].map(([icon, label]) => (
+            [RiShieldCheckLine, 'CTEVT Verified Techs'],
+            [RiPriceTag3Line, 'Transparent NPR Pricing'],
+            [RiFlashlightLine, 'Fast Emergency Dispatch'],
+            [RiCheckboxCircleLine, '7-Day Re-Service Guarantee']
+          ].map(([Icon, label]) => (
             <div
               key={label}
               className="prop-item flex items-center justify-center gap-2 rounded-xl border border-slate-200/60 bg-white/70 p-2.5 text-xs font-semibold text-slate-700 dark:border-slate-700/60 dark:bg-slate-800/50 dark:text-slate-300"
             >
-              <span className="text-base" aria-hidden="true">
-                {icon}
+              <span className="text-base text-royal-900 dark:text-blue-400" aria-hidden="true">
+                <Icon />
               </span>
               {label}
             </div>

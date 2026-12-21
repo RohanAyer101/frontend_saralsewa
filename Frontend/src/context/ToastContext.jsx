@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { RiAlertLine, RiCheckboxCircleLine, RiInformationLine } from 'react-icons/ri';
 
 const ToastContext = createContext(null);
 
@@ -31,7 +32,13 @@ export function ToastProvider({ children }) {
             className={`toast ${toast.type === 'danger' || toast.type === 'error' ? 'danger' : toast.type === 'success' ? 'success' : 'info'}`}
             role="status"
           >
-            <span>{toast.type === 'danger' || toast.type === 'error' ? '⚠️' : toast.type === 'success' ? '✅' : 'ℹ️'}</span>
+            {toast.type === 'danger' || toast.type === 'error' ? (
+              <RiAlertLine className="h-4 w-4 shrink-0 text-red-500" aria-hidden="true" />
+            ) : toast.type === 'success' ? (
+              <RiCheckboxCircleLine className="h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
+            ) : (
+              <RiInformationLine className="h-4 w-4 shrink-0 text-blue-500" aria-hidden="true" />
+            )}
             <span className="flex-1">{toast.message}</span>
             <button
               type="button"

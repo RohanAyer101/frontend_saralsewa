@@ -9,6 +9,21 @@ import { fetchNotifications } from '../../features/notifications/notificationsAp
 import { queryKeys } from '../../lib/queryKeys.js';
 import { ROLE_LABELS } from '../../lib/constants.js';
 import { initials } from '../../lib/formatters.js';
+import {
+  RiArrowDownSLine,
+  RiChat3Line,
+  RiFileList3Line,
+  RiHomeLine,
+  RiKeyLine,
+  RiLogoutBoxRLine,
+  RiMenuLine,
+  RiMoonLine,
+  RiNotification3Line,
+  RiShieldKeyholeLine,
+  RiSunLine,
+  RiToolsLine,
+  RiUserLine
+} from 'react-icons/ri';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -97,7 +112,7 @@ export default function Navbar() {
                 className={`mode-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${path.startsWith('/technician') ? 'active' : ''}`}
                 onClick={() => go('/technician')}
               >
-                Technician Portal 🛠️
+                <RiToolsLine className="inline-icon" aria-hidden="true" /> Technician Portal
               </button>
             )}
             {isAdmin && (
@@ -106,7 +121,7 @@ export default function Navbar() {
                 className={`mode-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${path.startsWith('/admin') ? 'active' : ''}`}
                 onClick={() => go('/admin')}
               >
-                Admin Panel 🔐
+                <RiShieldKeyholeLine className="inline-icon" aria-hidden="true" /> Admin Panel
               </button>
             )}
           </div>
@@ -149,7 +164,11 @@ export default function Navbar() {
             aria-label="Toggle light and dark theme"
             onClick={toggleTheme}
           >
-            {theme === 'dark' ? '☀️' : '🌙'}
+            {theme === 'dark' ? (
+              <RiSunLine className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <RiMoonLine className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
 
           {user && (
@@ -160,7 +179,7 @@ export default function Navbar() {
               aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`}
               onClick={() => go('/notifications')}
             >
-              🔔
+              <RiNotification3Line className="inline-icon" aria-hidden="true" />
               {unreadCount > 0 && (
                 <span className="notification-dot" aria-hidden="true">
                   {unreadCount > 9 ? '9+' : ''}
@@ -180,7 +199,7 @@ export default function Navbar() {
               >
                 <span className="avatar-circle">{initials(user.fullName)}</span>
                 <span className="user-first-name hide-mobile">{user.fullName?.split(' ')[0]}</span>
-                <span className="text-xs text-slate-400">▼</span>
+                <RiArrowDownSLine className="h-4 w-4 text-slate-400" aria-hidden="true" />
               </button>
               <div className={`user-dropdown-menu ${menuOpen ? 'open' : ''}`} role="menu">
                 <div className="dropdown-header">
@@ -194,25 +213,25 @@ export default function Navbar() {
                 </div>
                 <div className="py-1">
                   <button type="button" className="dropdown-item w-full text-left" onClick={() => go('/profile')}>
-                    👤 Profile &amp; Settings
+                    <RiUserLine className="inline-icon" aria-hidden="true" /> Profile &amp; Settings
                   </button>
                   {isCustomer && (
                     <button type="button" className="dropdown-item w-full text-left" onClick={() => go('/bookings')}>
-                      📋 My Service Bookings
+                      <RiFileList3Line className="inline-icon" aria-hidden="true" /> My Service Bookings
                     </button>
                   )}
                   {isProvider && (
                     <button type="button" className="dropdown-item w-full text-left" onClick={() => go('/technician')}>
-                      🛠️ Technician Dashboard
+                      <RiToolsLine className="inline-icon" aria-hidden="true" /> Technician Dashboard
                     </button>
                   )}
                   {isAdmin && (
                     <button type="button" className="dropdown-item w-full text-left" onClick={() => go('/admin')}>
-                      🔐 Admin Console
+                      <RiShieldKeyholeLine className="inline-icon" aria-hidden="true" /> Admin Console
                     </button>
                   )}
                   <button type="button" className="dropdown-item w-full text-left" onClick={() => go('/notifications')}>
-                    🔔 Notifications ({unreadCount})
+                    <RiNotification3Line className="inline-icon" aria-hidden="true" /> Notifications ({unreadCount})
                   </button>
                   <button
                     type="button"
@@ -222,7 +241,7 @@ export default function Navbar() {
                       openHelp();
                     }}
                   >
-                    💬 24/7 Helpline &amp; FAQ
+                    <RiChat3Line className="inline-icon" aria-hidden="true" /> 24/7 Helpline &amp; FAQ
                   </button>
                 </div>
                 <div className="dropdown-divider" />
@@ -231,7 +250,7 @@ export default function Navbar() {
                   className="dropdown-item logout-link w-full text-left font-semibold text-red-600"
                   onClick={handleLogout}
                 >
-                  🚪 Sign Out
+                  <RiLogoutBoxRLine className="inline-icon" aria-hidden="true" /> Sign Out
                 </button>
               </div>
             </div>
@@ -241,7 +260,7 @@ export default function Navbar() {
               className="btn btn-primary btn-sm rounded-xl px-4 py-2 text-xs font-bold shadow-md"
               onClick={() => openAuth('LOGIN')}
             >
-              🔑 Sign In / Register
+              <RiKeyLine className="inline-icon" aria-hidden="true" /> Sign In / Register
             </button>
           )}
 
@@ -252,7 +271,7 @@ export default function Navbar() {
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((open) => !open)}
           >
-            ☰
+            <RiMenuLine className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -267,30 +286,30 @@ export default function Navbar() {
           </div>
           <div className="flex flex-col gap-2">
             <button type="button" className="mobile-nav-link text-left" onClick={() => go('/')}>
-              🏠 Services &amp; Technicians
+              <RiHomeLine className="inline-icon" aria-hidden="true" /> Services &amp; Technicians
             </button>
             {isCustomer && (
               <button type="button" className="mobile-nav-link text-left" onClick={() => go('/bookings')}>
-                📋 My Bookings
+                <RiFileList3Line className="inline-icon" aria-hidden="true" /> My Bookings
               </button>
             )}
             {isProvider && (
               <button type="button" className="mobile-nav-link text-left" onClick={() => go('/technician')}>
-                🛠️ Technician Portal
+                <RiToolsLine className="inline-icon" aria-hidden="true" /> Technician Portal
               </button>
             )}
             {isAdmin && (
               <button type="button" className="mobile-nav-link text-left" onClick={() => go('/admin')}>
-                🔐 Admin Console
+                <RiShieldKeyholeLine className="inline-icon" aria-hidden="true" /> Admin Console
               </button>
             )}
             {user ? (
               <>
                 <button type="button" className="mobile-nav-link text-left" onClick={() => go('/profile')}>
-                  👤 Profile &amp; Settings
+                  <RiUserLine className="inline-icon" aria-hidden="true" /> Profile &amp; Settings
                 </button>
                 <button type="button" className="mobile-nav-link text-left" onClick={() => go('/notifications')}>
-                  🔔 Notifications ({unreadCount})
+                  <RiNotification3Line className="inline-icon" aria-hidden="true" /> Notifications ({unreadCount})
                 </button>
                 <button
                   type="button"
@@ -300,10 +319,10 @@ export default function Navbar() {
                     openHelp();
                   }}
                 >
-                  💬 Helpline &amp; FAQ
+                  <RiChat3Line className="inline-icon" aria-hidden="true" /> Helpline &amp; FAQ
                 </button>
                 <button type="button" className="mobile-nav-link text-left font-semibold text-red-600" onClick={handleLogout}>
-                  🚪 Sign Out
+                  <RiLogoutBoxRLine className="inline-icon" aria-hidden="true" /> Sign Out
                 </button>
               </>
             ) : (
@@ -315,7 +334,7 @@ export default function Navbar() {
                   openAuth('LOGIN');
                 }}
               >
-                🔑 Sign In / Register
+                <RiKeyLine className="inline-icon" aria-hidden="true" /> Sign In / Register
               </button>
             )}
           </div>

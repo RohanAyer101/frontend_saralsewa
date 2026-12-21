@@ -15,6 +15,17 @@ import { CITIES } from '../../lib/constants.js';
 import { getApiError, getApiErrorCode, getApiErrorDetails } from '../../lib/errors.js';
 import { homePathForRole } from '../../lib/permissions.js';
 import { queryKeys } from '../../lib/queryKeys.js';
+import {
+  RiEyeLine,
+  RiEyeOffLine,
+  RiHomeLine,
+  RiKeyLine,
+  RiLockLine,
+  RiMailLine,
+  RiShieldCheckLine,
+  RiSparklingLine,
+  RiToolsLine
+} from 'react-icons/ri';
 
 const emailField = z.string().trim().email('Enter a valid email address');
 const passwordField = z
@@ -94,7 +105,11 @@ function PasswordInput({ id, register, error, placeholder = '••••••�
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Hide password' : 'Show password'}
         >
-          {visible ? '🙈' : '👁️'}
+          {visible ? (
+            <RiEyeOffLine className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <RiEyeLine className="h-5 w-5" aria-hidden="true" />
+          )}
         </button>
       </div>
       {error && (
@@ -131,7 +146,9 @@ function LoginForm({ onChallenge, onForgot, onRegister, initialEmail = '' }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className="mb-5 text-center">
-        <div className="text-3xl mb-1">🔐</div>
+        <div className="mb-1 flex justify-center text-royal-900 dark:text-blue-400" aria-hidden="true">
+          <RiLockLine className="h-8 w-8" />
+        </div>
         <h3 className="font-heading text-xl font-extrabold text-slate-900 dark:text-white">Welcome back to Saral Sewa</h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Sign in with your password, then verify the email code we send you.</p>
       </div>
@@ -222,7 +239,9 @@ function RegisterForm({ onChallenge, onLogin }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className="mb-4 text-center">
-        <div className="text-3xl mb-1">✨</div>
+        <div className="mb-1 flex justify-center text-royal-900 dark:text-blue-400" aria-hidden="true">
+          <RiSparklingLine className="h-8 w-8" />
+        </div>
         <h3 className="font-heading text-xl font-extrabold text-slate-900 dark:text-white">Create your Saral Sewa account</h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Join as a customer or apply as a CTEVT technician.</p>
       </div>
@@ -239,7 +258,9 @@ function RegisterForm({ onChallenge, onLogin }) {
             void event;
           }}
         >
-          <div className="text-sm">🏠 Customer</div>
+          <div className="inline-flex items-center gap-1.5 text-sm">
+            <RiHomeLine className="inline-icon" aria-hidden="true" /> Customer
+          </div>
           <div className="text-[10px] font-normal text-slate-500 dark:text-slate-400">Book home services</div>
         </button>
         <button
@@ -247,7 +268,9 @@ function RegisterForm({ onChallenge, onLogin }) {
           className={`rounded-xl border p-3 text-left transition-all ${role === 'PROVIDER' ? 'border-royal-900 bg-blue-50 font-bold dark:bg-royal-950/60' : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800'}`}
           onClick={() => document.getElementById('role-provider')?.click()}
         >
-          <div className="text-sm">🛠️ Technician</div>
+          <div className="inline-flex items-center gap-1.5 text-sm">
+            <RiToolsLine className="inline-icon" aria-hidden="true" /> Technician
+          </div>
           <div className="text-[10px] font-normal text-slate-500 dark:text-slate-400">Receive assigned jobs</div>
         </button>
         <input id="role-customer" type="radio" value="CUSTOMER" className="hidden" {...register('role')} />
@@ -285,7 +308,7 @@ function RegisterForm({ onChallenge, onLogin }) {
                 <option value="">Select trade</option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
-                    {category.icon} {category.name}
+                    {category.name}
                   </option>
                 ))}
               </select>
@@ -368,7 +391,9 @@ function OtpForm({ challenge, onBack, onVerified }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className="mb-5 text-center">
-        <div className="text-3xl mb-1">📧</div>
+        <div className="mb-1 flex justify-center text-royal-900 dark:text-blue-400" aria-hidden="true">
+          <RiMailLine className="h-8 w-8" />
+        </div>
         <h3 className="font-heading text-xl font-extrabold text-slate-900 dark:text-white">Enter your verification code</h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
           We sent a 6-digit code to <strong className="text-slate-700 dark:text-slate-200">{challenge.maskedEmail || challenge.email}</strong>.
@@ -435,7 +460,9 @@ function ForgotForm({ onSent, onLogin }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className="mb-5 text-center">
-        <div className="text-3xl mb-1">🔑</div>
+        <div className="mb-1 flex justify-center text-royal-900 dark:text-blue-400" aria-hidden="true">
+          <RiKeyLine className="h-8 w-8" />
+        </div>
         <h3 className="font-heading text-xl font-extrabold text-slate-900 dark:text-white">Reset your password</h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter your account email and we will send a 6-digit reset code if the account exists.</p>
       </div>
@@ -481,7 +508,9 @@ function ResetForm({ initialEmail, onDone, onLogin }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className="mb-5 text-center">
-        <div className="text-3xl mb-1">🛡️</div>
+        <div className="mb-1 flex justify-center text-royal-900 dark:text-blue-400" aria-hidden="true">
+          <RiShieldCheckLine className="h-8 w-8" />
+        </div>
         <h3 className="font-heading text-xl font-extrabold text-slate-900 dark:text-white">Set a new password</h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter the code from your email and choose a strong new password.</p>
       </div>

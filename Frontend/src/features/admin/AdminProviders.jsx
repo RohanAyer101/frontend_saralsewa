@@ -11,6 +11,13 @@ import { APPROVAL_STATUS, USER_STATUS } from '../../lib/constants.js';
 import { formatDate } from '../../lib/formatters.js';
 import { getApiError } from '../../lib/errors.js';
 import { queryKeys } from '../../lib/queryKeys.js';
+import { CategoryIcon } from '../../components/ui/icons.jsx';
+import {
+  RiFileTextLine,
+  RiMapPinLine,
+  RiStarFill,
+  RiUserStarLine
+} from 'react-icons/ri';
 
 export default function AdminProviders() {
   const queryClient = useQueryClient();
@@ -105,7 +112,7 @@ export default function AdminProviders() {
       {isLoading && <Spinner label="Loading providers..." />}
       {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load providers')}</div>}
       {!isLoading && !isError && items.length === 0 && (
-        <EmptyState icon="👷" title="No provider applications in this view" description="Try another status filter or search term." />
+        <EmptyState icon={<RiUserStarLine />} title="No provider applications in this view" description="Try another status filter or search term." />
       )}
 
       <div className="space-y-3">
@@ -127,8 +134,10 @@ export default function AdminProviders() {
                     {provider.isVerified && <span className="badge badge-success">✓ CTEVT Verified</span>}
                     {provider.userStatus !== 'ACTIVE' && <span className={`badge badge-${userStatus.badge}`}>{userStatus.label}</span>}
                   </div>
-                  <div className="mt-1 text-xs font-semibold text-royal-900 dark:text-blue-400">
-                    {provider.category?.icon} {provider.category?.name} • {provider.experienceYears} yrs experience • 📍 {provider.city || 'Nepal'}
+                  <div className="mt-1 inline-flex flex-wrap items-center gap-1 text-xs font-semibold text-royal-900 dark:text-blue-400">
+                    <CategoryIcon category={provider.category} className="inline-icon" /> {provider.category?.name} •{' '}
+                    {provider.experienceYears} yrs experience •{' '}
+                    <RiMapPinLine className="inline-icon" aria-hidden="true" /> {provider.city || 'Nepal'}
                   </div>
                   <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     {provider.email} {provider.phone ? `• ${provider.phone}` : ''} • Applied {formatDate(provider.createdAt)}
@@ -137,12 +146,12 @@ export default function AdminProviders() {
                     {provider.bio || 'No bio provided.'}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 dark:bg-slate-700">
-                      📄 {provider.documentsCount} document{provider.documentsCount === 1 ? '' : 's'}
+                    <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 dark:bg-slate-700">
+                      <RiFileTextLine className="inline-icon" aria-hidden="true" /> {provider.documentsCount} document{provider.documentsCount === 1 ? '' : 's'}
                       {provider.pendingDocumentsCount > 0 ? ` (${provider.pendingDocumentsCount} pending)` : ''}
                     </span>
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 dark:bg-slate-700">
-                      ⭐ {provider.averageRating || 'New'} ({provider.reviewCount} reviews)
+                    <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 dark:bg-slate-700">
+                      <RiStarFill className="inline-icon text-amber-500" aria-hidden="true" /> {provider.averageRating || 'New'} ({provider.reviewCount} reviews)
                     </span>
                   </div>
                   {provider.rejectionReason && (

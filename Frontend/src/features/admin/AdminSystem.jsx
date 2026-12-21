@@ -8,13 +8,22 @@ import { downloadAdminExport, fetchAuditLogs } from './adminApi.js';
 import { formatDateTime } from '../../lib/formatters.js';
 import { getApiError } from '../../lib/errors.js';
 import { queryKeys } from '../../lib/queryKeys.js';
+import {
+  RiCalendarLine,
+  RiFileList3Line,
+  RiFileTextLine,
+  RiStarFill,
+  RiTeamLine,
+  RiUploadCloud2Line,
+  RiUserStarLine
+} from 'react-icons/ri';
 
 const EXPORT_RESOURCES = [
-  { key: 'users', label: 'Users', icon: '👥' },
-  { key: 'providers', label: 'Providers', icon: '👷' },
-  { key: 'bookings', label: 'Bookings', icon: '📅' },
-  { key: 'reviews', label: 'Reviews', icon: '⭐' },
-  { key: 'documents', label: 'Documents', icon: '📄' }
+  { key: 'users', label: 'Users', icon: RiTeamLine },
+  { key: 'providers', label: 'Providers', icon: RiUserStarLine },
+  { key: 'bookings', label: 'Bookings', icon: RiCalendarLine },
+  { key: 'reviews', label: 'Reviews', icon: RiStarFill },
+  { key: 'documents', label: 'Documents', icon: RiFileTextLine }
 ];
 
 export default function AdminSystem() {
@@ -46,18 +55,22 @@ export default function AdminSystem() {
   return (
     <div className="fade-in space-y-6">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800/90">
-        <h3 className="mb-1 font-heading text-lg font-extrabold text-slate-900 dark:text-white">📤 Data Exports</h3>
+        <h3 className="mb-1 inline-flex items-center gap-2 font-heading text-lg font-extrabold text-slate-900 dark:text-white">
+          <RiUploadCloud2Line className="inline-icon" aria-hidden="true" /> Data Exports
+        </h3>
         <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
           Download platform data for reporting. Every export is recorded in the audit trail.
         </p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {EXPORT_RESOURCES.map((resource) => (
+          {EXPORT_RESOURCES.map((resource) => {
+            const Icon = resource.icon;
+            return (
             <div
               key={resource.key}
               className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900/50"
             >
-              <div className="text-sm font-bold text-slate-700 dark:text-slate-200">
-                {resource.icon} {resource.label}
+              <div className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 dark:text-slate-200">
+                <Icon className="inline-icon" aria-hidden="true" /> {resource.label}
               </div>
               <div className="flex gap-1.5">
                 <button
@@ -78,12 +91,15 @@ export default function AdminSystem() {
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
       <section>
-        <h3 className="mb-1 font-heading text-lg font-extrabold text-slate-900 dark:text-white">🧾 Audit Trail</h3>
+        <h3 className="mb-1 inline-flex items-center gap-2 font-heading text-lg font-extrabold text-slate-900 dark:text-white">
+          <RiFileList3Line className="inline-icon" aria-hidden="true" /> Audit Trail
+        </h3>
         <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
           Read-only record of administrative actions performed on the platform.
         </p>
@@ -91,7 +107,7 @@ export default function AdminSystem() {
         {isLoading && <Spinner label="Loading audit logs..." />}
         {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load audit logs')}</div>}
         {!isLoading && !isError && logs.length === 0 && (
-          <EmptyState icon="🧾" title="No audit entries yet" description="Administrative actions will be recorded here." />
+          <EmptyState icon={<RiFileList3Line />} title="No audit entries yet" description="Administrative actions will be recorded here." />
         )}
 
         {!isLoading && !isError && logs.length > 0 && (

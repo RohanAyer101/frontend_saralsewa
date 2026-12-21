@@ -6,6 +6,14 @@ import { fetchProvider, fetchProviderSlots } from '../providers/providersApi.js'
 import { queryKeys } from '../../lib/queryKeys.js';
 import { formatDate, formatTime, initials } from '../../lib/formatters.js';
 import { getApiError } from '../../lib/errors.js';
+import { CategoryIcon, RatingStars } from '../../components/ui/icons.jsx';
+import {
+  RiBriefcase4Line,
+  RiCheckboxCircleLine,
+  RiMapPinLine,
+  RiStarFill,
+  RiUserStarLine
+} from 'react-icons/ri';
 
 export default function ProviderDetailsModal({ providerId, open, onClose, onBook, canBook }) {
   const [selectedSlot, setSelectedSlot] = useState(null);
@@ -31,8 +39,17 @@ export default function ProviderDetailsModal({ providerId, open, onClose, onBook
     <Modal
       open={open}
       onClose={onClose}
-      title={provider ? `👷 ${provider.fullName}` : 'Technician Profile'}
-      subtitle={provider ? `${provider.category?.icon || '🛠️'} ${provider.category?.name || ''}` : undefined}
+      title={
+        provider ? (
+          <span className="inline-flex items-center gap-2">
+            <RiUserStarLine className="h-5 w-5 text-royal-900 dark:text-blue-400" aria-hidden="true" />
+            {provider.fullName}
+          </span>
+        ) : (
+          'Technician Profile'
+        )
+      }
+      subtitle={provider ? provider.category?.name : undefined}
       maxWidth="max-w-2xl"
     >
       {isLoading && (
@@ -56,15 +73,22 @@ export default function ProviderDetailsModal({ providerId, open, onClose, onBook
                   <span className="badge badge-success">✓ CTEVT Verified</span>
                 )}
               </div>
-              <div className="mt-1 text-xs font-semibold text-royal-900 dark:text-blue-400">
-                {provider.category?.icon} {provider.category?.name}
+              <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-royal-900 dark:text-blue-400">
+                <CategoryIcon category={provider.category} className="inline-icon" /> {provider.category?.name}
               </div>
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                <span>📍 {provider.city || 'Nepal'}</span>
-                <span>🧰 {provider.experienceYears} yrs experience</span>
-                <span>✅ {provider.completedJobs} jobs completed</span>
-                <span className="font-bold text-amber-500">
-                  ⭐ {provider.averageRating || 'New'} {provider.reviewCount ? `(${provider.reviewCount} reviews)` : ''}
+                <span className="inline-flex items-center gap-1">
+                  <RiMapPinLine className="inline-icon" aria-hidden="true" /> {provider.city || 'Nepal'}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <RiBriefcase4Line className="inline-icon" aria-hidden="true" /> {provider.experienceYears} yrs experience
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <RiCheckboxCircleLine className="inline-icon text-emerald-500" aria-hidden="true" /> {provider.completedJobs} jobs completed
+                </span>
+                <span className="inline-flex items-center gap-1 font-bold text-amber-500">
+                  <RiStarFill className="inline-icon" aria-hidden="true" /> {provider.averageRating || 'New'}{' '}
+                  {provider.reviewCount ? `(${provider.reviewCount} reviews)` : ''}
                 </span>
               </div>
             </div>
@@ -90,7 +114,7 @@ export default function ProviderDetailsModal({ providerId, open, onClose, onBook
                   >
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-slate-700 dark:text-slate-200">{review.customerName}</span>
-                      <span className="font-bold text-amber-500">{'⭐'.repeat(review.rating)}</span>
+                      <RatingStars rating={review.rating} starClassName="h-3.5 w-3.5" />
                     </div>
                     {review.comment && (
                       <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{review.comment}</p>

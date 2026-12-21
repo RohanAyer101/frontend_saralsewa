@@ -5,6 +5,7 @@ import Button from '../components/ui/Button.jsx';
 import TrackingResult from '../features/bookings/TrackingResult.jsx';
 import { trackBooking } from '../features/bookings/bookingsApi.js';
 import { getApiError } from '../lib/errors.js';
+import { RiSearchLine } from 'react-icons/ri';
 
 export default function TrackPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -50,7 +51,12 @@ export default function TrackPage() {
     <div className="container mx-auto max-w-3xl px-4 py-8">
       <PageHeader
         eyebrow="Live Tracking"
-        title="🔎 Track Your Booking"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <RiSearchLine className="h-6 w-6 text-royal-900 dark:text-blue-400" aria-hidden="true" />
+            Track Your Booking
+          </span>
+        }
         description="Enter the booking code from your confirmation to see the latest status. No sign-in required."
       />
 

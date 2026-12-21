@@ -13,6 +13,7 @@ import { updateOwnProfile } from '../features/profile/usersApi.js';
 import { CITIES, ROLE_LABELS } from '../lib/constants.js';
 import { getApiError, getApiErrorDetails } from '../lib/errors.js';
 import { initials } from '../lib/formatters.js';
+import { RiUserLine } from 'react-icons/ri';
 
 const profileSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name is required').max(80),
@@ -108,7 +109,12 @@ export default function ProfilePage() {
     <div className="container mx-auto max-w-4xl px-4 py-8">
       <PageHeader
         eyebrow="Account"
-        title="👤 Profile & Settings"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <RiUserLine className="h-6 w-6 text-royal-900 dark:text-blue-400" aria-hidden="true" />
+            Profile &amp; Settings
+          </span>
+        }
         description="Manage your personal details and account security."
       />
 

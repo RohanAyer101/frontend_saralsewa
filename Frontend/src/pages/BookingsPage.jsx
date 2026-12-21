@@ -14,6 +14,20 @@ import { BOOKING_STATUS } from '../lib/constants.js';
 import { formatDate, formatNpr, formatTime } from '../lib/formatters.js';
 import { getApiError } from '../lib/errors.js';
 import { queryKeys } from '../lib/queryKeys.js';
+import { CategoryIcon, RatingStars } from '../components/ui/icons.jsx';
+import {
+  RiCalendarLine,
+  RiCashLine,
+  RiFileList3Line,
+  RiFileTextLine,
+  RiFlashlightLine,
+  RiInboxLine,
+  RiMapPinLine,
+  RiPhoneLine,
+  RiStarFill,
+  RiStarLine,
+  RiUserStarLine
+} from 'react-icons/ri';
 
 const TABS = [
   { key: 'ALL', label: 'All Bookings' },
@@ -110,7 +124,12 @@ export default function BookingsPage() {
     <div className="container mx-auto max-w-6xl px-4 py-8">
       <PageHeader
         eyebrow="Customer Portal"
-        title="📋 My Service Bookings"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <RiFileList3Line className="h-6 w-6 text-royal-900 dark:text-blue-400" aria-hidden="true" />
+            My Service Bookings
+          </span>
+        }
         description="Track live technician progress, manage appointments, and submit verified reviews."
         actions={
           <>
@@ -149,7 +168,7 @@ export default function BookingsPage() {
 
       {!isLoading && !isError && filtered.length === 0 && (
         <EmptyState
-          icon="📭"
+          icon={<RiInboxLine />}
           title={tab === 'ALL' ? 'No bookings yet' : `No ${tab.toLowerCase()} bookings`}
           description="Book a verified technician from the marketplace and your bookings will appear here."
           action={
@@ -178,20 +197,31 @@ export default function BookingsPage() {
                       {booking.bookingCode}
                     </span>
                     <span className={`badge badge-${status.badge}`}>{status.label}</span>
-                    {booking.isEmergency && <span className="badge badge-danger">⚡ Emergency</span>}
+                    {booking.isEmergency && (
+                      <span className="badge badge-danger">
+                        <RiFlashlightLine className="inline-icon" aria-hidden="true" /> Emergency
+                      </span>
+                    )}
                   </div>
                   <h3 className="mt-1.5 font-heading text-lg font-extrabold text-slate-900 dark:text-white">
-                    {booking.service?.categoryIcon} {booking.service?.name}
+                    <CategoryIcon
+                      category={{ name: booking.service?.categoryName }}
+                      className="inline-icon"
+                    />{' '}
+                    {booking.service?.name}
                   </h3>
                   <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                    <span>
-                      📅 {formatDate(booking.scheduledDate)} at {formatTime(booking.scheduledTime)}
+                    <span className="inline-flex items-center gap-1">
+                      <RiCalendarLine className="inline-icon" aria-hidden="true" /> {formatDate(booking.scheduledDate)} at{' '}
+                      {formatTime(booking.scheduledTime)}
                     </span>
-                    <span>
-                      👷 {booking.provider?.fullName}
+                    <span className="inline-flex items-center gap-1">
+                      <RiUserStarLine className="inline-icon" aria-hidden="true" /> {booking.provider?.fullName}
                       {booking.provider?.isVerified ? ' ✓' : ''}
                     </span>
-                    <span>📍 {booking.city}</span>
+                    <span className="inline-flex items-center gap-1">
+                      <RiMapPinLine className="inline-icon" aria-hidden="true" /> {booking.city}
+                    </span>
                   </div>
                 </div>
                 <div className="flex flex-col items-start gap-2 sm:items-end">
@@ -200,7 +230,10 @@ export default function BookingsPage() {
                       {formatNpr(booking.totalPrice)}
                     </div>
                     <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      💵 Cash • {booking.paymentStatus === 'COLLECTED' ? 'Paid' : 'Pay after service'}
+                      <span className="inline-flex items-center gap-1">
+                        <RiCashLine className="inline-icon" aria-hidden="true" /> Cash •{' '}
+                        {booking.paymentStatus === 'COLLECTED' ? 'Paid' : 'Pay after service'}
+                      </span>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -223,7 +256,7 @@ export default function BookingsPage() {
                     )}
                     {canReview && (
                       <Button size="sm" onClick={() => openReview(booking)}>
-                        ⭐ Review
+                        <RiStarFill className="inline-icon" aria-hidden="true" /> Review
                       </Button>
                     )}
                   </div>
@@ -258,9 +291,11 @@ export default function BookingsPage() {
                         <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                           Service Address &amp; Contact
                         </div>
-                        <div className="text-slate-700 dark:text-slate-200">📍 {booking.address}</div>
-                        <div className="mt-2 text-slate-700 dark:text-slate-200">
-                          👷 {booking.provider?.fullName}
+                        <div className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-200">
+                          <RiMapPinLine className="inline-icon" aria-hidden="true" /> {booking.address}
+                        </div>
+                        <div className="mt-2 inline-flex items-center gap-1 text-slate-700 dark:text-slate-200">
+                          <RiUserStarLine className="inline-icon" aria-hidden="true" /> {booking.provider?.fullName}
                           {booking.provider?.isVerified ? ' • CTEVT Verified' : ''}
                         </div>
                         {booking.provider?.phone && ACTIVE_STATUSES.includes(booking.status) && (
@@ -268,12 +303,12 @@ export default function BookingsPage() {
                             href={`tel:${booking.provider.phone}`}
                             className="btn btn-outline btn-sm mt-3"
                           >
-                            📞 Call Technician: {booking.provider.phone}
+                            <RiPhoneLine className="inline-icon" aria-hidden="true" /> Call Technician: {booking.provider.phone}
                           </a>
                         )}
                         {booking.notes && (
                           <div className="mt-3 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">
-                            📝 {booking.notes}
+                            <RiFileTextLine className="inline-icon" aria-hidden="true" /> {booking.notes}
                           </div>
                         )}
                         {booking.cancellationReason && (
@@ -320,7 +355,7 @@ export default function BookingsPage() {
                           <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                             Your Review
                           </div>
-                          <div className="text-amber-500">{'⭐'.repeat(booking.review.rating)}</div>
+                          <RatingStars rating={booking.review.rating} />
                           {booking.review.comment && (
                             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{booking.review.comment}</p>
                           )}
@@ -338,7 +373,12 @@ export default function BookingsPage() {
       <Modal
         open={Boolean(reviewTarget)}
         onClose={() => setReviewTarget(null)}
-        title="⭐ Rate Your Service"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <RiStarFill className="h-5 w-5 text-amber-400" aria-hidden="true" />
+            Rate Your Service
+          </span>
+        }
         subtitle={reviewTarget ? `${reviewTarget.service?.name} • ${reviewTarget.provider?.fullName}` : undefined}
       >
         <form onSubmit={submitReview}>
@@ -353,9 +393,9 @@ export default function BookingsPage() {
                   aria-checked={rating === value}
                   aria-label={`${value} star${value > 1 ? 's' : ''}`}
                   onClick={() => setRating(value)}
-                  className={`text-3xl transition-transform hover:scale-110 ${value <= rating ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600'}`}
+                  className={`transition-transform hover:scale-110 ${value <= rating ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600'}`}
                 >
-                  ★
+                  {value <= rating ? <RiStarFill className="h-8 w-8" /> : <RiStarLine className="h-8 w-8" />}
                 </button>
               ))}
               <span className="ml-2 text-xs font-bold text-slate-500">{rating} / 5</span>

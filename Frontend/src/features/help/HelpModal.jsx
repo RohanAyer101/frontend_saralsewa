@@ -1,5 +1,6 @@
 import Modal from '../../components/ui/Modal.jsx';
 import { useModal } from '../../context/ModalContext.jsx';
+import { RiChat3Line, RiPhoneLine, RiWhatsappLine } from 'react-icons/ri';
 
 const faqs = [
   {
@@ -32,10 +33,23 @@ export default function HelpModal() {
   const { helpOpen, closeHelp } = useModal();
 
   return (
-    <Modal open={helpOpen} onClose={closeHelp} title="💬 24/7 Helpline & FAQ" subtitle="We are here to help across Nepal" maxWidth="max-w-2xl">
+    <Modal
+      open={helpOpen}
+      onClose={closeHelp}
+      title={
+        <span className="inline-flex items-center gap-2">
+          <RiChat3Line className="h-5 w-5 text-royal-900 dark:text-blue-400" aria-hidden="true" />
+          24/7 Helpline &amp; FAQ
+        </span>
+      }
+      subtitle="We are here to help across Nepal"
+      maxWidth="max-w-2xl"
+    >
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <a href="tel:+9779800000000" className="block rounded-2xl border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-royal-950/60">
-          <div className="text-xs font-bold text-royal-900 dark:text-blue-300">Emergency Dispatch Helpline</div>
+          <div className="flex items-center gap-1.5 text-xs font-bold text-royal-900 dark:text-blue-300">
+            <RiPhoneLine className="inline-icon" aria-hidden="true" /> Emergency Dispatch Helpline
+          </div>
           <div className="mt-1 font-heading text-lg font-black text-royal-900 dark:text-blue-200">+977-9800000000</div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400">7:00 AM – 9:00 PM, every day</div>
         </a>
@@ -45,7 +59,9 @@ export default function HelpModal() {
           rel="noreferrer"
           className="block rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900 dark:bg-emerald-950/40"
         >
-          <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">WhatsApp Support</div>
+          <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+            <RiWhatsappLine className="inline-icon" aria-hidden="true" /> WhatsApp Support
+          </div>
           <div className="mt-1 font-heading text-lg font-black text-emerald-800 dark:text-emerald-200">Chat with us</div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400">Share your booking code for faster help</div>
         </a>

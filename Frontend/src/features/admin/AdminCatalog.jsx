@@ -19,8 +19,10 @@ import {
 import { formatNpr } from '../../lib/formatters.js';
 import { getApiError } from '../../lib/errors.js';
 import { queryKeys } from '../../lib/queryKeys.js';
+import { CATEGORY_ICON_OPTIONS, CategoryIcon, categoryIconKey } from '../../components/ui/icons.jsx';
+import { RiFolderOpenLine, RiToolsLine } from 'react-icons/ri';
 
-const emptyCategory = { code: '', name: '', icon: '🛠️', description: '', sortOrder: 0 };
+const emptyCategory = { code: '', name: '', icon: 'tools', description: '', sortOrder: 0 };
 const emptyService = { categoryId: '', code: '', name: '', description: '', basePrice: 500, estimatedMinutes: 60 };
 
 export default function AdminCatalog() {
@@ -62,7 +64,7 @@ export default function AdminCatalog() {
     setCategoryForm({
       code: category.code,
       name: category.name,
-      icon: category.icon || '🛠️',
+      icon: categoryIconKey(category),
       description: category.description || '',
       sortOrder: category.sortOrder ?? 0
     });
@@ -241,10 +243,10 @@ export default function AdminCatalog() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="tab-scroll mb-0 border-b-0">
           <button type="button" className={`tab-btn ${section === 'services' ? 'active' : ''}`} onClick={() => setSection('services')}>
-            🛠️ Services ({services.length})
+            <RiToolsLine className="inline-icon" aria-hidden="true" /> Services ({services.length})
           </button>
           <button type="button" className={`tab-btn ${section === 'categories' ? 'active' : ''}`} onClick={() => setSection('categories')}>
-            🗂️ Categories ({categories.length})
+            <RiFolderOpenLine className="inline-icon" aria-hidden="true" /> Categories ({categories.length})
           </button>
         </div>
         {section === 'services' ? (
@@ -288,7 +290,9 @@ export default function AdminCatalog() {
                     <div className="max-w-xs truncate text-xs text-slate-400">{service.description}</div>
                   </td>
                   <td className="text-xs">
-                    {service.category?.icon} {service.category?.name}
+                    <span className="inline-flex items-center gap-1">
+                      <CategoryIcon category={service.category} className="inline-icon" /> {service.category?.name}
+                    </span>
                   </td>
                   <td className="whitespace-nowrap font-bold">{formatNpr(service.basePrice)}</td>
                   <td className="whitespace-nowrap text-xs">{service.estimatedMinutes} mins</td>
@@ -343,7 +347,9 @@ export default function AdminCatalog() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="text-3xl">{category.icon}</div>
+                  <div className="text-3xl text-royal-900 dark:text-blue-400">
+                    <CategoryIcon category={category} className="inline-icon" />
+                  </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-heading text-base font-extrabold text-slate-900 dark:text-white">{category.name}</h3>
@@ -405,15 +411,24 @@ export default function AdminCatalog() {
                 onChange={(event) => setCategoryForm((prev) => ({ ...prev, code: event.target.value }))}
               />
             </FormField>
-            <FormField label="Icon (emoji)" htmlFor="cat-icon">
-              <input
-                id="cat-icon"
-                type="text"
-                className="form-control"
-                maxLength={16}
-                value={categoryForm.icon}
-                onChange={(event) => setCategoryForm((prev) => ({ ...prev, icon: event.target.value }))}
-              />
+            <FormField label="Icon" htmlFor="cat-icon">
+              <div className="flex items-center gap-2">
+                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-blue-50 text-lg text-royal-900 dark:bg-royal-950/60 dark:text-blue-400">
+                  <CategoryIcon icon={categoryForm.icon} className="inline-icon" />
+                </span>
+                <select
+                  id="cat-icon"
+                  className="form-control"
+                  value={categoryForm.icon}
+                  onChange={(event) => setCategoryForm((prev) => ({ ...prev, icon: event.target.value }))}
+                >
+                  {CATEGORY_ICON_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </FormField>
           </div>
           <FormField label="Name" htmlFor="cat-name" required>
@@ -476,7 +491,7 @@ export default function AdminCatalog() {
                 <option value="">Select category</option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
-                    {category.icon} {category.name}
+                    {category.name}
                   </option>
                 ))}
               </select>

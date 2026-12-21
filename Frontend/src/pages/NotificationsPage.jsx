@@ -11,14 +11,8 @@ import { useToast } from '../context/ToastContext.jsx';
 import { formatDateTime } from '../lib/formatters.js';
 import { getApiError } from '../lib/errors.js';
 import { queryKeys } from '../lib/queryKeys.js';
-
-const TYPE_ICONS = {
-  SYSTEM: 'ℹ️',
-  BOOKING: '📅',
-  ACCOUNT: '👤',
-  APPROVAL: '✅',
-  DOCUMENT: '📄'
-};
+import { NotificationIcon } from '../components/ui/icons.jsx';
+import { RiNotification3Line, RiNotificationOffLine } from 'react-icons/ri';
 
 export default function NotificationsPage() {
   const queryClient = useQueryClient();
@@ -58,7 +52,12 @@ export default function NotificationsPage() {
     <div className="container mx-auto max-w-3xl px-4 py-8">
       <PageHeader
         eyebrow="Inbox"
-        title="🔔 Notifications"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <RiNotification3Line className="h-6 w-6 text-royal-900 dark:text-blue-400" aria-hidden="true" />
+            Notifications
+          </span>
+        }
         description={unreadCount ? `You have ${unreadCount} unread notification${unreadCount > 1 ? 's' : ''}.` : 'You are all caught up.'}
         actions={
           <button
@@ -75,7 +74,7 @@ export default function NotificationsPage() {
       {isLoading && <Spinner label="Loading notifications..." />}
       {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load notifications')}</div>}
       {!isLoading && !isError && notifications.length === 0 && (
-        <EmptyState icon="🔕" title="No notifications yet" description="Booking updates and account alerts will appear here." />
+        <EmptyState icon={<RiNotificationOffLine />} title="No notifications yet" description="Booking updates and account alerts will appear here." />
       )}
 
       <div className="space-y-2">
@@ -90,8 +89,8 @@ export default function NotificationsPage() {
                 : 'border-blue-200 bg-blue-50/70 shadow-sm dark:border-blue-900 dark:bg-royal-950/40'
             }`}
           >
-            <span className="text-xl" aria-hidden="true">
-              {TYPE_ICONS[notification.type] || '🔔'}
+            <span className="text-xl text-royal-900 dark:text-blue-400" aria-hidden="true">
+              <NotificationIcon type={notification.type} className="h-5 w-5" />
             </span>
             <span className="flex-1">
               <span className="flex flex-wrap items-center gap-2">

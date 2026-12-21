@@ -11,6 +11,8 @@ import { BOOKING_STATUS } from '../../lib/constants.js';
 import { formatDate, formatNpr, formatTime } from '../../lib/formatters.js';
 import { getApiError } from '../../lib/errors.js';
 import { queryKeys } from '../../lib/queryKeys.js';
+import { CategoryIcon } from '../../components/ui/icons.jsx';
+import { RiCalendarLine, RiCashLine, RiFlashlightLine, RiMapPinLine } from 'react-icons/ri';
 
 const TERMINAL = ['COMPLETED', 'CANCELLED'];
 
@@ -109,7 +111,7 @@ export default function AdminBookings() {
       {isLoading && <Spinner label="Loading bookings..." />}
       {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load bookings')}</div>}
       {!isLoading && !isError && items.length === 0 && (
-        <EmptyState icon="📅" title="No bookings match these filters" description="Try another status or search term." />
+        <EmptyState icon={<RiCalendarLine />} title="No bookings match these filters" description="Try another status or search term." />
       )}
 
       {!isLoading && !isError && items.length > 0 && (
@@ -136,15 +138,25 @@ export default function AdminBookings() {
                       <div className="font-mono text-xs font-bold text-royal-900 dark:text-blue-400">
                         {booking.bookingCode}
                       </div>
-                      <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                        {booking.service?.categoryIcon} {booking.service?.name}
+                      <div className="flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                        <CategoryIcon
+                          category={{ name: booking.service?.categoryName }}
+                          className="inline-icon"
+                        />{' '}
+                        {booking.service?.name}
                       </div>
-                      {booking.isEmergency && <span className="badge badge-danger mt-1">⚡ Emergency</span>}
+                      {booking.isEmergency && (
+                        <span className="badge badge-danger mt-1">
+                          <RiFlashlightLine className="inline-icon" aria-hidden="true" /> Emergency
+                        </span>
+                      )}
                     </td>
                     <td>
                       <div className="text-xs font-bold text-slate-700 dark:text-slate-200">{booking.customer?.fullName}</div>
                       <div className="text-[11px] text-slate-400">{booking.customer?.email}</div>
-                      <div className="text-[11px] text-slate-400">📍 {booking.city}</div>
+                      <div className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                        <RiMapPinLine className="inline-icon" aria-hidden="true" /> {booking.city}
+                      </div>
                     </td>
                     <td>
                       <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
@@ -159,7 +171,9 @@ export default function AdminBookings() {
                     </td>
                     <td className="whitespace-nowrap text-xs">
                       <span className="font-bold text-slate-800 dark:text-slate-100">{formatNpr(booking.totalPrice)}</span>
-                      <div className="text-slate-400">💵 {booking.paymentStatus === 'COLLECTED' ? 'Collected' : 'Pending'}</div>
+                      <div className="inline-flex items-center gap-1 text-slate-400">
+                        <RiCashLine className="inline-icon" aria-hidden="true" /> {booking.paymentStatus === 'COLLECTED' ? 'Collected' : 'Pending'}
+                      </div>
                     </td>
                     <td>
                       <span className={`badge badge-${meta.badge}`}>{meta.label}</span>

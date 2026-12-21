@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useModal } from '../context/ModalContext.jsx';
 import Spinner from '../components/ui/Spinner.jsx';
+import { RiForbidLine, RiKeyLine, RiShieldKeyholeLine } from 'react-icons/ri';
 
 function AuthRequired({ roles }) {
   const { openAuth } = useModal();
@@ -20,8 +21,8 @@ function AuthRequired({ roles }) {
 
   return (
     <div className="container mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center">
-      <div className="mb-4 text-6xl" aria-hidden="true">
-        🔐
+      <div className="mb-4 text-6xl text-royal-900 dark:text-blue-400" aria-hidden="true">
+        <RiShieldKeyholeLine />
       </div>
       <h1 className="mb-2 font-heading text-2xl font-extrabold text-slate-900 dark:text-white">
         Authentication Required
@@ -31,7 +32,7 @@ function AuthRequired({ roles }) {
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <button type="button" className="btn btn-primary" onClick={() => openAuth('LOGIN')}>
-          🔑 Sign In
+          <RiKeyLine className="inline-icon" aria-hidden="true" /> Sign In
         </button>
         <Link to="/" className="btn btn-outline">
           ← Back to Home
@@ -57,8 +58,8 @@ export default function ProtectedRoute({ roles, children }) {
   if (roles && roles.length > 0 && !roles.includes(user.role)) {
     return (
       <div className="container mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center">
-        <div className="mb-4 text-6xl" aria-hidden="true">
-          🚫
+        <div className="mb-4 text-6xl text-red-500" aria-hidden="true">
+          <RiForbidLine />
         </div>
         <div className="mb-2 font-heading text-5xl font-black text-royal-900 dark:text-blue-400">403</div>
         <h1 className="mb-2 font-heading text-2xl font-extrabold text-slate-900 dark:text-white">Access Denied</h1>

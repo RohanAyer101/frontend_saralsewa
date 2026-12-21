@@ -11,6 +11,7 @@ import { ROLE_LABELS, USER_STATUS } from '../../lib/constants.js';
 import { formatDate, initials } from '../../lib/formatters.js';
 import { getApiError } from '../../lib/errors.js';
 import { queryKeys } from '../../lib/queryKeys.js';
+import { RiTeamLine } from 'react-icons/ri';
 
 export default function AdminUsers() {
   const queryClient = useQueryClient();
@@ -108,7 +109,7 @@ export default function AdminUsers() {
       {isLoading && <Spinner label="Loading users..." />}
       {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load users')}</div>}
       {!isLoading && !isError && items.length === 0 && (
-        <EmptyState icon="👥" title="No users match these filters" description="Try a different role, status or search." />
+        <EmptyState icon={<RiTeamLine />} title="No users match these filters" description="Try a different role, status or search." />
       )}
 
       {!isLoading && !isError && items.length > 0 && (

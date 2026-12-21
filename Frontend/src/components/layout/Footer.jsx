@@ -1,6 +1,19 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useModal } from '../../context/ModalContext.jsx';
+import {
+  RiCashLine,
+  RiChat3Line,
+  RiDropLine,
+  RiFlashlightLine,
+  RiKeyLine,
+  RiLinksLine,
+  RiPhoneLine,
+  RiShieldCheckLine,
+  RiShieldKeyholeLine,
+  RiToolsLine,
+  RiUserStarLine
+} from 'react-icons/ri';
 
 const API_DOCS_URL = import.meta.env.VITE_API_DOCS_URL || 'http://localhost:4000/api-docs';
 
@@ -27,22 +40,22 @@ export default function Footer() {
           <ul className="space-y-2">
             <li>
               <button type="button" className="hover:text-white" onClick={() => navigate('/')}>
-                🚰 Tap &amp; Pipe Leak Repair
+                <RiDropLine className="inline-icon" aria-hidden="true" /> Tap &amp; Pipe Leak Repair
               </button>
             </li>
             <li>
               <button type="button" className="hover:text-white" onClick={() => navigate('/')}>
-                🚰 Water Tank &amp; Motor Pump
+                <RiDropLine className="inline-icon" aria-hidden="true" /> Water Tank &amp; Motor Pump
               </button>
             </li>
             <li>
               <button type="button" className="hover:text-white" onClick={() => navigate('/')}>
-                ⚡ Short Circuit Emergency
+                <RiFlashlightLine className="inline-icon" aria-hidden="true" /> Short Circuit Emergency
               </button>
             </li>
             <li>
               <button type="button" className="hover:text-white" onClick={() => navigate('/')}>
-                ⚡ Inverter &amp; Solar Battery
+                <RiFlashlightLine className="inline-icon" aria-hidden="true" /> Inverter &amp; Solar Battery
               </button>
             </li>
           </ul>
@@ -50,10 +63,10 @@ export default function Footer() {
         <div>
           <h4 className="mb-3 text-sm font-bold text-white">Household Trust</h4>
           <ul className="space-y-2">
-            <li>🛡️ 7-Day Re-Service Warranty</li>
-            <li>👷 CTEVT Licensed Professionals</li>
-            <li>💵 Cash on Service (NPR)</li>
-            <li>📞 Helpline: +977-9800000000</li>
+            <li><RiShieldCheckLine className="inline-icon" aria-hidden="true" /> 7-Day Re-Service Warranty</li>
+            <li><RiUserStarLine className="inline-icon" aria-hidden="true" /> CTEVT Licensed Professionals</li>
+            <li><RiCashLine className="inline-icon" aria-hidden="true" /> Cash on Service (NPR)</li>
+            <li><RiPhoneLine className="inline-icon" aria-hidden="true" /> Helpline: +977-9800000000</li>
           </ul>
         </div>
         <div>
@@ -62,32 +75,32 @@ export default function Footer() {
             {user?.role === 'ADMIN' && (
               <li>
                 <button type="button" className="font-bold text-royal-400 hover:underline" onClick={() => navigate('/admin')}>
-                  Platform Admin Console 🔐
+                  Platform Admin Console <RiShieldKeyholeLine className="inline-icon" aria-hidden="true" />
                 </button>
               </li>
             )}
             {user?.role === 'PROVIDER' && (
               <li>
                 <button type="button" className="font-bold text-blue-400 hover:underline" onClick={() => navigate('/technician')}>
-                  Technician Portal 🛠️
+                  Technician Portal <RiToolsLine className="inline-icon" aria-hidden="true" />
                 </button>
               </li>
             )}
             {!user && (
               <li>
                 <button type="button" className="font-bold text-blue-400 hover:underline" onClick={() => openAuth('LOGIN')}>
-                  Technician &amp; Admin Sign In 🔑
+                  Technician &amp; Admin Sign In <RiKeyLine className="inline-icon" aria-hidden="true" />
                 </button>
               </li>
             )}
             <li>
               <button type="button" className="hover:text-white" onClick={openHelp}>
-                💬 Help &amp; FAQ
+                <RiChat3Line className="inline-icon" aria-hidden="true" /> Help &amp; FAQ
               </button>
             </li>
             <li>
               <a href={API_DOCS_URL} target="_blank" rel="noreferrer" className="hover:text-white">
-                API Documentation 🔗
+                API Documentation <RiLinksLine className="inline-icon" aria-hidden="true" />
               </a>
             </li>
           </ul>

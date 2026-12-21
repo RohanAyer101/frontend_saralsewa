@@ -1,5 +1,7 @@
 import { BOOKING_STATUS } from '../../lib/constants.js';
 import { formatDate, formatNpr, formatTime } from '../../lib/formatters.js';
+import { CategoryIcon } from '../../components/ui/icons.jsx';
+import { RiFlashlightLine, RiLockLine } from 'react-icons/ri';
 
 const STEPS = [
   { key: 'CONFIRMED', label: 'Confirmed' },
@@ -41,8 +43,12 @@ export default function TrackingResult({ booking }) {
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="font-mono text-xs font-bold text-slate-400">{booking.bookingCode}</div>
-          <h3 className="font-heading text-xl font-extrabold text-slate-900 dark:text-white">
-            {booking.service?.categoryIcon} {booking.service?.name}
+          <h3 className="flex items-center gap-2 font-heading text-xl font-extrabold text-slate-900 dark:text-white">
+            <CategoryIcon
+              category={{ name: booking.service?.categoryName }}
+              className="h-5 w-5 text-royal-900 dark:text-blue-400"
+            />
+            {booking.service?.name}
           </h3>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
             {booking.service?.categoryName} • {booking.city}
@@ -75,8 +81,14 @@ export default function TrackingResult({ booking }) {
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Priority</div>
-          <div className="mt-0.5 text-sm font-semibold text-slate-800 dark:text-slate-100">
-            {booking.isEmergency ? '⚡ Emergency' : 'Standard'}
+          <div className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-slate-800 dark:text-slate-100">
+            {booking.isEmergency ? (
+              <>
+                <RiFlashlightLine className="inline-icon text-red-500" aria-hidden="true" /> Emergency
+              </>
+            ) : (
+              'Standard'
+            )}
           </div>
         </div>
       </div>
@@ -98,8 +110,9 @@ export default function TrackingResult({ booking }) {
         </div>
       )}
 
-      <p className="mt-4 rounded-xl bg-slate-50 p-3 text-[11px] text-slate-500 dark:bg-slate-800/50 dark:text-slate-400">
-        🔒 For your privacy, public tracking never shows your address, phone number, or private notes.
+      <p className="mt-4 flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-[11px] text-slate-500 dark:bg-slate-800/50 dark:text-slate-400">
+        <RiLockLine className="mt-0.5 inline-icon shrink-0" aria-hidden="true" />
+        <span>For your privacy, public tracking never shows your address, phone number, or private notes.</span>
       </p>
     </div>
   );

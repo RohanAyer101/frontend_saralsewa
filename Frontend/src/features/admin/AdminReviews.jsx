@@ -9,6 +9,14 @@ import { fetchAdminReviews, setReviewVisibility } from './adminApi.js';
 import { formatDate } from '../../lib/formatters.js';
 import { getApiError } from '../../lib/errors.js';
 import { queryKeys } from '../../lib/queryKeys.js';
+import { RatingStars } from '../../components/ui/icons.jsx';
+import {
+  RiCalendarLine,
+  RiStarFill,
+  RiToolsLine,
+  RiUserLine,
+  RiUserStarLine
+} from 'react-icons/ri';
 
 export default function AdminReviews() {
   const queryClient = useQueryClient();
@@ -76,7 +84,7 @@ export default function AdminReviews() {
       {isLoading && <Spinner label="Loading reviews..." />}
       {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load reviews')}</div>}
       {!isLoading && !isError && items.length === 0 && (
-        <EmptyState icon="⭐" title="No reviews in this view" description="Customer reviews will appear here once submitted." />
+        <EmptyState icon={<RiStarFill />} title="No reviews in this view" description="Customer reviews will appear here once submitted." />
       )}
 
       <div className="space-y-3">
@@ -92,7 +100,7 @@ export default function AdminReviews() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-bold text-amber-500">{'⭐'.repeat(review.rating)}</span>
+                  <RatingStars rating={review.rating} starClassName="h-4 w-4" />
                   <span className={`badge ${review.isVisible ? 'badge-success' : 'badge-danger'}`}>
                     {review.isVisible ? 'Visible' : 'Hidden'}
                   </span>
@@ -102,10 +110,18 @@ export default function AdminReviews() {
                   <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">“{review.comment}”</p>
                 )}
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                  <span>👤 {review.customer?.fullName} ({review.customer?.email})</span>
-                  <span>👷 {review.provider?.fullName} • {review.provider?.categoryName}</span>
-                  <span>🛠️ {review.booking?.serviceName}</span>
-                  <span>📅 {formatDate(review.createdAt)}</span>
+                  <span className="inline-flex items-center gap-1">
+                    <RiUserLine className="inline-icon" aria-hidden="true" /> {review.customer?.fullName} ({review.customer?.email})
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <RiUserStarLine className="inline-icon" aria-hidden="true" /> {review.provider?.fullName} • {review.provider?.categoryName}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <RiToolsLine className="inline-icon" aria-hidden="true" /> {review.booking?.serviceName}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <RiCalendarLine className="inline-icon" aria-hidden="true" /> {formatDate(review.createdAt)}
+                  </span>
                 </div>
               </div>
               <button

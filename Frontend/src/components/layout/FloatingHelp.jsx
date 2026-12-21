@@ -1,3 +1,4 @@
+import { RiWhatsappLine } from 'react-icons/ri';
 import { WHATSAPP_NUMBER } from '../../lib/env.js';
 
 export default function FloatingHelp() {
@@ -9,7 +10,7 @@ export default function FloatingHelp() {
         target="_blank"
         rel="noreferrer"
       >
-        💬 Need Help?
+        <RiWhatsappLine className="inline-icon" aria-hidden="true" /> Need Help?
       </a>
     </div>
   );

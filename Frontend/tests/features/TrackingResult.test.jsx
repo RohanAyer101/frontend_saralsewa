@@ -5,7 +5,7 @@ import TrackingResult, { StatusTimeline } from '../../src/features/bookings/Trac
 const baseBooking = {
   bookingCode: 'BK-C3D4E5F6',
   status: 'IN_PROGRESS',
-  service: { name: 'Tap & Pipe Leakage Repair', categoryName: 'Plumbing Services', categoryIcon: '🚰' },
+  service: { name: 'Tap & Pipe Leakage Repair', categoryName: 'Plumbing Services', categoryIcon: 'plumbing' },
   scheduledDate: '2026-12-22',
   scheduledTime: '09:00',
   city: 'Kathmandu',

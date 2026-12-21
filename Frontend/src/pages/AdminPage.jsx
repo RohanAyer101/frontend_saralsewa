@@ -8,16 +8,93 @@ import AdminReviews from '../features/admin/AdminReviews.jsx';
 import AdminDocuments from '../features/admin/AdminDocuments.jsx';
 import AdminCatalog from '../features/admin/AdminCatalog.jsx';
 import AdminSystem from '../features/admin/AdminSystem.jsx';
+import {
+  RiCalendarLine,
+  RiDashboardLine,
+  RiFileList3Line,
+  RiFileTextLine,
+  RiFolderOpenLine,
+  RiShieldKeyholeLine,
+  RiStarFill,
+  RiTeamLine,
+  RiUserStarLine
+} from 'react-icons/ri';
+
+const TAB_ICON = 'inline-icon';
 
 const TABS = [
-  { key: 'overview', label: '📊 Overview', description: 'Platform KPIs, category activity and latest bookings.' },
-  { key: 'users', label: '👥 Users', description: 'View all accounts and block or reactivate non-admin users.' },
-  { key: 'providers', label: '👷 Providers', description: 'Review technician applications and approve or reject profiles.' },
-  { key: 'bookings', label: '📅 Bookings', description: 'Govern all bookings: search, force-complete or cancel active jobs.' },
-  { key: 'documents', label: '📄 Documents', description: 'Open private verification documents and verify or reject them.' },
-  { key: 'reviews', label: '⭐ Reviews', description: 'Moderate customer reviews shown on public technician profiles.' },
-  { key: 'catalog', label: '🗂️ Catalog', description: 'Manage service categories and standardized service pricing.' },
-  { key: 'system', label: '🧾 Audit & Exports', description: 'Download platform data and inspect the administrative audit trail.' }
+  {
+    key: 'overview',
+    label: (
+      <>
+        <RiDashboardLine className={TAB_ICON} aria-hidden="true" /> Overview
+      </>
+    ),
+    description: 'Platform KPIs, category activity and latest bookings.'
+  },
+  {
+    key: 'users',
+    label: (
+      <>
+        <RiTeamLine className={TAB_ICON} aria-hidden="true" /> Users
+      </>
+    ),
+    description: 'View all accounts and block or reactivate non-admin users.'
+  },
+  {
+    key: 'providers',
+    label: (
+      <>
+        <RiUserStarLine className={TAB_ICON} aria-hidden="true" /> Providers
+      </>
+    ),
+    description: 'Review technician applications and approve or reject profiles.'
+  },
+  {
+    key: 'bookings',
+    label: (
+      <>
+        <RiCalendarLine className={TAB_ICON} aria-hidden="true" /> Bookings
+      </>
+    ),
+    description: 'Govern all bookings: search, force-complete or cancel active jobs.'
+  },
+  {
+    key: 'documents',
+    label: (
+      <>
+        <RiFileTextLine className={TAB_ICON} aria-hidden="true" /> Documents
+      </>
+    ),
+    description: 'Open private verification documents and verify or reject them.'
+  },
+  {
+    key: 'reviews',
+    label: (
+      <>
+        <RiStarFill className={TAB_ICON} aria-hidden="true" /> Reviews
+      </>
+    ),
+    description: 'Moderate customer reviews shown on public technician profiles.'
+  },
+  {
+    key: 'catalog',
+    label: (
+      <>
+        <RiFolderOpenLine className={TAB_ICON} aria-hidden="true" /> Catalog
+      </>
+    ),
+    description: 'Manage service categories and standardized service pricing.'
+  },
+  {
+    key: 'system',
+    label: (
+      <>
+        <RiFileList3Line className={TAB_ICON} aria-hidden="true" /> Audit &amp; Exports
+      </>
+    ),
+    description: 'Download platform data and inspect the administrative audit trail.'
+  }
 ];
 
 export default function AdminPage() {
@@ -28,7 +105,12 @@ export default function AdminPage() {
     <div className="container mx-auto max-w-6xl px-4 py-8">
       <PageHeader
         eyebrow="Platform Administration"
-        title="🔐 Admin Management Console"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <RiShieldKeyholeLine className="h-6 w-6 text-royal-900 dark:text-blue-400" aria-hidden="true" />
+            Admin Management Console
+          </span>
+        }
         description="Secure, permission-controlled administration for the Saral Sewa marketplace."
       />
 

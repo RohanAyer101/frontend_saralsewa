@@ -13,6 +13,13 @@ import { CITIES, EMERGENCY_FEE, VISIT_FEE } from '../../lib/constants.js';
 import { formatNpr, todayKathmandu } from '../../lib/formatters.js';
 import { getApiError, getApiErrorDetails } from '../../lib/errors.js';
 import { queryKeys } from '../../lib/queryKeys.js';
+import { CategoryIcon } from '../../components/ui/icons.jsx';
+import {
+  RiCalendarLine,
+  RiCashLine,
+  RiCheckboxCircleLine,
+  RiFlashlightLine
+} from 'react-icons/ri';
 
 function addDays(dateString, days) {
   const date = new Date(`${dateString}T00:00:00Z`);
@@ -156,7 +163,19 @@ export default function BookingModal({ open, onClose, initialService = null, ini
     <Modal
       open={open}
       onClose={onClose}
-      title={confirmedBooking ? '✅ Booking Confirmed' : '📅 Book a Home Service'}
+      title={
+        confirmedBooking ? (
+          <span className="inline-flex items-center gap-2">
+            <RiCheckboxCircleLine className="h-5 w-5 text-emerald-500" aria-hidden="true" />
+            Booking Confirmed
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-2">
+            <RiCalendarLine className="h-5 w-5 text-royal-900 dark:text-blue-400" aria-hidden="true" />
+            Book a Home Service
+          </span>
+        )
+      }
       subtitle={confirmedBooking ? 'Your technician has been assigned' : 'Cash on service • Transparent server-verified pricing'}
       maxWidth="max-w-2xl"
     >
@@ -214,7 +233,9 @@ export default function BookingModal({ open, onClose, initialService = null, ini
 
           {selectedProvider && (
             <div className="mb-4 flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50/70 p-3 dark:border-blue-900 dark:bg-royal-950/40">
-              <div className="text-2xl">{selectedProvider.category?.icon || '👷'}</div>
+              <div className="text-2xl text-royal-900 dark:text-blue-400">
+                <CategoryIcon category={selectedProvider.category} className="h-7 w-7" />
+              </div>
               <div className="flex-1 text-xs">
                 <div className="font-bold text-slate-800 dark:text-slate-100">
                   Booking with {selectedProvider.fullName}
@@ -238,7 +259,7 @@ export default function BookingModal({ open, onClose, initialService = null, ini
                 <option value="">Select a service</option>
                 {(selectedProvider ? filteredServices : services).map((service) => (
                   <option key={service.id} value={service.id}>
-                    {service.category?.icon || '🛠️'} {service.name} — {formatNpr(service.basePrice)}
+                    {service.name} — {formatNpr(service.basePrice)}
                   </option>
                 ))}
               </select>
@@ -347,7 +368,10 @@ export default function BookingModal({ open, onClose, initialService = null, ini
             />
             <span className="text-xs">
               <span className="block font-bold text-amber-800 dark:text-amber-300">
-                ⚡ Emergency Priority Dispatch (+{formatNpr(EMERGENCY_FEE)})
+              <span className="inline-flex items-center gap-1.5">
+                <RiFlashlightLine className="inline-icon" aria-hidden="true" /> Emergency Priority Dispatch (+
+                {formatNpr(EMERGENCY_FEE)})
+              </span>
               </span>
               <span className="text-slate-600 dark:text-slate-400">
                 Prioritize my request for urgent issues like active leaks or electrical faults.
@@ -358,7 +382,9 @@ export default function BookingModal({ open, onClose, initialService = null, ini
           <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60">
             <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Payment Method</div>
             <div className="payment-card selected flex items-center gap-3">
-              <span className="text-xl">💵</span>
+              <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-emerald-50 text-xl text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+                <RiCashLine aria-hidden="true" />
+              </span>
               <div className="flex-1 text-xs">
                 <div className="font-bold text-slate-800 dark:text-slate-100">Cash on Service</div>
                 <div className="text-slate-500 dark:text-slate-400">Pay the technician in cash after the job is done.</div>

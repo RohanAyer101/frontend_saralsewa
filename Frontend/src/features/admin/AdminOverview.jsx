@@ -5,6 +5,17 @@ import { BOOKING_STATUS } from '../../lib/constants.js';
 import { formatDate, formatNpr, formatTime } from '../../lib/formatters.js';
 import { getApiError } from '../../lib/errors.js';
 import { queryKeys } from '../../lib/queryKeys.js';
+import { CategoryIcon } from '../../components/ui/icons.jsx';
+import {
+  RiCalendarLine,
+  RiCheckboxCircleLine,
+  RiFlashlightLine,
+  RiHomeLine,
+  RiMoneyDollarCircleLine,
+  RiStarFill,
+  RiTeamLine,
+  RiUserStarLine
+} from 'react-icons/ri';
 
 export default function AdminOverview({ onGoTo }) {
   const { data, isLoading, isError, error } = useQuery({
@@ -22,17 +33,19 @@ export default function AdminOverview({ onGoTo }) {
     <div className="fade-in">
       <div className="stats-grid">
         {[
-          ['👥', stats.totalUsers, 'Total Users'],
-          ['🏠', stats.customers, 'Customers'],
-          ['👷', stats.providers, 'Providers'],
-          ['✅', stats.approvedProviders, 'Approved Providers'],
-          ['📅', stats.totalBookings, 'Total Bookings'],
-          ['⚡', stats.activeBookings, 'Active Bookings'],
-          ['💰', formatNpr(stats.totalRevenue), 'Completed Revenue (Cash)'],
-          ['⭐', stats.averageRating ? `${stats.averageRating} / 5` : '—', `Avg Rating (${stats.reviewCount})`]
-        ].map(([icon, value, label]) => (
+          [RiTeamLine, stats.totalUsers, 'Total Users'],
+          [RiHomeLine, stats.customers, 'Customers'],
+          [RiUserStarLine, stats.providers, 'Providers'],
+          [RiCheckboxCircleLine, stats.approvedProviders, 'Approved Providers'],
+          [RiCalendarLine, stats.totalBookings, 'Total Bookings'],
+          [RiFlashlightLine, stats.activeBookings, 'Active Bookings'],
+          [RiMoneyDollarCircleLine, formatNpr(stats.totalRevenue), 'Completed Revenue (Cash)'],
+          [RiStarFill, stats.averageRating ? `${stats.averageRating} / 5` : '—', `Avg Rating (${stats.reviewCount})`]
+        ].map(([Icon, value, label]) => (
           <div key={label} className="stat-box">
-            <div className="stat-icon">{icon}</div>
+            <div className="stat-icon">
+              <Icon aria-hidden="true" />
+            </div>
             <div>
               <div className="stat-val">{value}</div>
               <div className="stat-lbl">{label}</div>
@@ -81,8 +94,8 @@ export default function AdminOverview({ onGoTo }) {
               {categoryStats.map((category) => (
                 <div key={category.id}>
                   <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-700 dark:text-slate-200">
-                      {category.icon} {category.name}
+                    <span className="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-200">
+                      <CategoryIcon category={category} className="inline-icon" /> {category.name}
                     </span>
                     <span className="text-slate-500 dark:text-slate-400">
                       {category.bookings} bookings • {formatNpr(category.revenue)}

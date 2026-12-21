@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { RiAlertLine, RiQuestionLine } from 'react-icons/ri';
 
 const ConfirmContext = createContext(null);
 
@@ -43,8 +44,14 @@ export function ConfirmProvider({ children }) {
           <div className="modal-container fade-in max-w-md">
             <div className="modal-header">
               <h3 id="confirm-dialog-title" className="font-heading font-extrabold text-lg">
-                {dialog.danger ? '⚠️ ' : '❓ '}
-                {dialog.title}
+                <span className="inline-flex items-center gap-2">
+                  {dialog.danger ? (
+                    <RiAlertLine className="h-5 w-5 text-red-500" aria-hidden="true" />
+                  ) : (
+                    <RiQuestionLine className="h-5 w-5 text-blue-500" aria-hidden="true" />
+                  )}
+                  {dialog.title}
+                </span>
               </h3>
               <button type="button" className="modal-close" onClick={() => close(false)} aria-label="Close">
                 ×

@@ -1,3 +1,5 @@
+import { RiLoader4Line } from 'react-icons/ri';
+
 export default function Button({
   children,
   type = 'button',
@@ -18,7 +20,7 @@ export default function Button({
       disabled={disabled || loading}
       {...props}
     >
-      {loading ? <span className="inline-block animate-spin">⏳</span> : null}
+      {loading ? <RiLoader4Line className="inline-icon animate-spin" aria-hidden="true" /> : null}
       {children}
     </button>
   );

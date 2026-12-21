@@ -28,18 +28,82 @@ import {
 import { formatDate, formatFileSize, formatNpr, formatTime, todayKathmandu } from '../lib/formatters.js';
 import { getApiError } from '../lib/errors.js';
 import { queryKeys } from '../lib/queryKeys.js';
+import { CategoryIcon, RatingStars } from '../components/ui/icons.jsx';
+import {
+  RiBarChart2Line,
+  RiCalendarLine,
+  RiCashLine,
+  RiCheckboxCircleLine,
+  RiFileTextLine,
+  RiFlashlightLine,
+  RiMapPinLine,
+  RiNavigationLine,
+  RiPhoneLine,
+  RiStarFill,
+  RiToolsLine,
+  RiUserLine
+} from 'react-icons/ri';
 
 const TABS = [
-  { key: 'overview', label: '📊 Overview' },
-  { key: 'jobs', label: '🧰 Assigned Jobs' },
-  { key: 'slots', label: '🗓️ Availability' },
-  { key: 'documents', label: '📄 Documents' }
+  {
+    key: 'overview',
+    label: (
+      <>
+        <RiBarChart2Line className="inline-icon" aria-hidden="true" /> Overview
+      </>
+    )
+  },
+  {
+    key: 'jobs',
+    label: (
+      <>
+        <RiToolsLine className="inline-icon" aria-hidden="true" /> Assigned Jobs
+      </>
+    )
+  },
+  {
+    key: 'slots',
+    label: (
+      <>
+        <RiCalendarLine className="inline-icon" aria-hidden="true" /> Availability
+      </>
+    )
+  },
+  {
+    key: 'documents',
+    label: (
+      <>
+        <RiFileTextLine className="inline-icon" aria-hidden="true" /> Documents
+      </>
+    )
+  }
 ];
 
 const NEXT_ACTION = {
-  CONFIRMED: { next: 'ON_THE_WAY', label: '🚗 Start Journey (On The Way)' },
-  ON_THE_WAY: { next: 'IN_PROGRESS', label: '🔧 Start Work (In Progress)' },
-  IN_PROGRESS: { next: 'COMPLETED', label: '✅ Mark Job Completed' }
+  CONFIRMED: {
+    next: 'ON_THE_WAY',
+    label: (
+      <>
+        <RiNavigationLine className="inline-icon" aria-hidden="true" /> Start Journey (On The Way)
+      </>
+    )
+  },
+  ON_THE_WAY: {
+    next: 'IN_PROGRESS',
+    label: (
+      <>
+        <RiToolsLine className="inline-icon" aria-hidden="true" /> Start Work (In Progress)
+      </>
+    )
+  },
+  IN_PROGRESS: {
+    next: 'COMPLETED',
+    label: (
+      <>
+        <RiCheckboxCircleLine className="inline-icon" aria-hidden="true" /> Mark Job Completed
+      </>
+    )
+  }
 };
 
 const ACTIVE_STATUSES = ['CONFIRMED', 'ON_THE_WAY', 'IN_PROGRESS'];
@@ -77,13 +141,15 @@ function OverviewTab({ dashboard, onGoTo }) {
 
       <div className="stats-grid">
         {[
-          ['🧰', stats.activeJobs, 'Active Jobs'],
-          ['✅', stats.completedJobs, 'Completed Jobs'],
-          ['💰', formatNpr(stats.totalEarnings), 'Cash Earnings'],
-          ['⭐', stats.averageRating ? `${stats.averageRating} / 5` : 'New', `Rating (${stats.reviewCount} reviews)`]
-        ].map(([icon, value, label]) => (
+          [RiToolsLine, stats.activeJobs, 'Active Jobs'],
+          [RiCheckboxCircleLine, stats.completedJobs, 'Completed Jobs'],
+          [RiCashLine, formatNpr(stats.totalEarnings), 'Cash Earnings'],
+          [RiStarFill, stats.averageRating ? `${stats.averageRating} / 5` : 'New', `Rating (${stats.reviewCount} reviews)`]
+        ].map(([Icon, value, label]) => (
           <div key={label} className="stat-box">
-            <div className="stat-icon">{icon}</div>
+            <div className="stat-icon">
+              <Icon aria-hidden="true" />
+            </div>
             <div>
               <div className="stat-val">{value}</div>
               <div className="stat-lbl">{label}</div>
@@ -105,8 +171,8 @@ function OverviewTab({ dashboard, onGoTo }) {
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-slate-500 dark:text-slate-400">Trade category</dt>
-              <dd className="font-semibold text-slate-800 dark:text-slate-100">
-                {profile.category?.icon} {profile.category?.name}
+              <dd className="inline-flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-100">
+                <CategoryIcon category={profile.category} className="inline-icon" /> {profile.category?.name}
               </dd>
             </div>
             <div className="flex justify-between gap-4">
@@ -136,14 +202,14 @@ function OverviewTab({ dashboard, onGoTo }) {
         <section className="card">
           <h3 className="mb-3 font-heading text-lg font-extrabold text-slate-900 dark:text-white">Recent Reviews</h3>
           {recentReviews.length === 0 ? (
-            <EmptyState icon="⭐" title="No reviews yet" description="Complete jobs to start receiving customer reviews." />
+            <EmptyState icon={<RiStarFill />} title="No reviews yet" description="Complete jobs to start receiving customer reviews." />
           ) : (
             <div className="space-y-2">
               {recentReviews.map((review) => (
                 <div key={review.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-slate-700 dark:text-slate-200">{review.customerName}</span>
-                    <span className="font-bold text-amber-500">{'⭐'.repeat(review.rating)}</span>
+                    <RatingStars rating={review.rating} starClassName="h-3.5 w-3.5" />
                   </div>
                   {review.comment && <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{review.comment}</p>}
                   <div className="mt-1 text-[11px] text-slate-400">{formatDate(review.createdAt)}</div>
@@ -191,7 +257,7 @@ function JobsTab({ bookings, isLoading, isError, error, onAdvance, updatingId })
       {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load jobs')}</div>}
       {!isLoading && !isError && visible.length === 0 && (
         <EmptyState
-          icon="🧰"
+          icon={<RiToolsLine />}
           title="No jobs in this view"
           description="New bookings in your trade category and city are assigned to you automatically."
         />
@@ -213,17 +279,30 @@ function JobsTab({ bookings, isLoading, isError, error, onAdvance, updatingId })
                       {booking.bookingCode}
                     </span>
                     <span className={`badge badge-${status.badge}`}>{status.label}</span>
-                    {booking.isEmergency && <span className="badge badge-danger">⚡ Emergency</span>}
+                    {booking.isEmergency && (
+                      <span className="badge badge-danger">
+                        <RiFlashlightLine className="inline-icon" aria-hidden="true" /> Emergency
+                      </span>
+                    )}
                   </div>
-                  <h3 className="mt-1.5 font-heading text-lg font-extrabold text-slate-900 dark:text-white">
-                    {booking.service?.categoryIcon} {booking.service?.name}
+                  <h3 className="mt-1.5 flex items-center gap-1.5 font-heading text-lg font-extrabold text-slate-900 dark:text-white">
+                    <CategoryIcon
+                      category={{ name: booking.service?.categoryName }}
+                      className="inline-icon"
+                    />{' '}
+                    {booking.service?.name}
                   </h3>
                   <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                    <span>
-                      📅 {formatDate(booking.scheduledDate)} at {formatTime(booking.scheduledTime)}
+                    <span className="inline-flex items-center gap-1">
+                      <RiCalendarLine className="inline-icon" aria-hidden="true" /> {formatDate(booking.scheduledDate)} at{' '}
+                      {formatTime(booking.scheduledTime)}
                     </span>
-                    <span>👤 {booking.customer?.fullName}</span>
-                    <span>📍 {booking.city}</span>
+                    <span className="inline-flex items-center gap-1">
+                      <RiUserLine className="inline-icon" aria-hidden="true" /> {booking.customer?.fullName}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <RiMapPinLine className="inline-icon" aria-hidden="true" /> {booking.city}
+                    </span>
                   </div>
                   <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">
                     <div>
@@ -237,7 +316,7 @@ function JobsTab({ bookings, isLoading, isError, error, onAdvance, updatingId })
                   </div>
                   {ACTIVE_STATUSES.includes(booking.status) && booking.customer?.phone && (
                     <a href={`tel:${booking.customer.phone}`} className="btn btn-outline btn-sm mt-3">
-                      📞 Call Customer: {booking.customer.phone}
+                      <RiPhoneLine className="inline-icon" aria-hidden="true" /> Call Customer: {booking.customer.phone}
                     </a>
                   )}
                 </div>
@@ -246,8 +325,9 @@ function JobsTab({ bookings, isLoading, isError, error, onAdvance, updatingId })
                     <div className="font-heading text-lg font-black text-royal-900 dark:text-blue-400">
                       {formatNpr(booking.totalPrice)}
                     </div>
-                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      💵 Collect cash • {booking.paymentStatus === 'COLLECTED' ? 'Collected' : 'Pending'}
+                    <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      <RiCashLine className="inline-icon" aria-hidden="true" /> Collect cash •{' '}
+                      {booking.paymentStatus === 'COLLECTED' ? 'Collected' : 'Pending'}
                     </div>
                   </div>
                   {action && (
@@ -260,8 +340,8 @@ function JobsTab({ bookings, isLoading, isError, error, onAdvance, updatingId })
                     </Button>
                   )}
                   {booking.review && (
-                    <div className="text-right text-xs text-amber-500">
-                      {'⭐'.repeat(booking.review.rating)}
+                    <div className="text-right">
+                      <RatingStars rating={booking.review.rating} starClassName="h-3.5 w-3.5" />
                     </div>
                   )}
                 </div>
@@ -378,7 +458,7 @@ function SlotsTab({ approved }) {
         {isLoading && <Spinner label="Loading slots..." />}
         {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load slots')}</div>}
         {!isLoading && !isError && slots.length === 0 && (
-          <EmptyState icon="🗓️" title="No slots published" description="Add your first availability window using the form." />
+          <EmptyState icon={<RiCalendarLine />} title="No slots published" description="Add your first availability window using the form." />
         )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {slots.map((slot) => (
@@ -524,7 +604,7 @@ function DocumentsTab() {
         {isLoading && <Spinner label="Loading documents..." />}
         {isError && <div className="form-error-banner">{getApiError(error, 'Unable to load documents')}</div>}
         {!isLoading && !isError && documents.length === 0 && (
-          <EmptyState icon="📄" title="No documents uploaded" description="Upload your CTEVT license and citizenship certificate." />
+          <EmptyState icon={<RiFileTextLine />} title="No documents uploaded" description="Upload your CTEVT license and citizenship certificate." />
         )}
         <div className="space-y-3">
           {documents.map((document) => {
@@ -627,8 +707,18 @@ export default function TechnicianPage() {
     <div className="container mx-auto max-w-6xl px-4 py-8">
       <PageHeader
         eyebrow="Technician Portal"
-        title={`🛠️ Welcome, ${dashboard.profile.fullName.split(' ')[0]}`}
-        description={`${dashboard.profile.category?.icon} ${dashboard.profile.category?.name} • ${dashboard.profile.city || 'Nepal'}`}
+        title={
+          <span className="inline-flex items-center gap-2">
+            <RiToolsLine className="h-6 w-6 text-royal-900 dark:text-blue-400" aria-hidden="true" />
+            Welcome, {dashboard.profile.fullName.split(' ')[0]}
+          </span>
+        }
+        description={
+          <span className="inline-flex items-center gap-1">
+            <CategoryIcon category={dashboard.profile.category} className="inline-icon" />{' '}
+            {dashboard.profile.category?.name} • {dashboard.profile.city || 'Nepal'}
+          </span>
+        }
         actions={
           <>
             <span className="badge badge-info">{activeJobs} Active Jobs</span>
