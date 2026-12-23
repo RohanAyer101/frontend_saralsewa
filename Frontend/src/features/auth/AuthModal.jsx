@@ -15,6 +15,7 @@ import { CITIES } from '../../lib/constants.js';
 import { getApiError, getApiErrorCode, getApiErrorDetails } from '../../lib/errors.js';
 import { homePathForRole } from '../../lib/permissions.js';
 import { queryKeys } from '../../lib/queryKeys.js';
+import { NEPALI_PHONE_MESSAGE, NEPALI_PHONE_REGEX } from '../../lib/validators.js';
 import {
   RiEyeLine,
   RiEyeOffLine,
@@ -47,7 +48,7 @@ const registerSchema = z
     phone: z
       .string()
       .trim()
-      .regex(/^(\+?977[-\s]?)?9\d{8}$/, 'Enter a valid Nepali mobile number (e.g. 98XXXXXXXX)')
+      .regex(NEPALI_PHONE_REGEX, NEPALI_PHONE_MESSAGE)
       .optional()
       .or(z.literal('')),
     city: z.enum(CITIES).optional().or(z.literal('')),

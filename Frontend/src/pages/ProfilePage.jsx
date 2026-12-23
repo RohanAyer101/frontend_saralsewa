@@ -13,6 +13,7 @@ import { updateOwnProfile } from '../features/profile/usersApi.js';
 import { CITIES, ROLE_LABELS } from '../lib/constants.js';
 import { getApiError, getApiErrorDetails } from '../lib/errors.js';
 import { initials } from '../lib/formatters.js';
+import { NEPALI_PHONE_MESSAGE, NEPALI_PHONE_REGEX } from '../lib/validators.js';
 import { RiUserLine } from 'react-icons/ri';
 
 const profileSchema = z.object({
@@ -20,7 +21,7 @@ const profileSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^(\+?977[-\s]?)?9\d{8}$/, 'Enter a valid Nepali mobile number (e.g. 98XXXXXXXX)')
+    .regex(NEPALI_PHONE_REGEX, NEPALI_PHONE_MESSAGE)
     .optional()
     .or(z.literal('')),
   city: z.enum(CITIES).optional().or(z.literal(''))
