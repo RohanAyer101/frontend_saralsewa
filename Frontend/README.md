@@ -28,7 +28,7 @@ During development point it at the proxy path above (or an absolute API URL if C
 src/
   main.jsx, App.jsx        Providers (Theme, Toast, Confirm, Auth, Modal), QueryClient, Router
   styles/                  design-system.css (preserved legacy design tokens) + index.css (Tailwind layers)
-  lib/                     env, apiClient (Axios + refresh handling), permissions, constants, formatters, errors, queryKeys
+  lib/                     env, apiClient (Axios + refresh handling), permissions, constants, formatters, errors, validators, queryKeys
   context/                 AuthContext (in-memory access token), Theme, Toast, Confirm, Modal
   components/
     ui/                    Modal, Button, Badge, Spinner, EmptyState, FormField, PageHeader, Pagination, ReasonModal
@@ -73,7 +73,7 @@ tests/                     Vitest setup + unit/component tests
 
 ## Tests
 
-Vitest + Testing Library run in jsdom with `tests/setup.js`. Current suites cover permission helpers, formatters, `ProtectedRoute` guards and `TrackingResult`/`StatusTimeline`.
+Vitest + Testing Library run in jsdom with `tests/setup.js`. Current suites cover permission helpers, formatters, phone validation, `ProtectedRoute` guards and `TrackingResult`/`StatusTimeline`.
 
 ```powershell
 npm run lint
@@ -83,5 +83,5 @@ npm run build
 
 ## Notes
 
-- Legacy root files (`../index.html`, `../admin.html`, `../js/`, `../css/`, `../assets/`) are untouched reference only.
-- The UI works against the running API in `../server`; start the backend first so the `/api` proxy resolves.
+- Legacy prototype files were removed from the repository root; the React app in `Frontend/` and API in `../server` are the only application code.
+- The UI works against the running API in `../server`. Use the root `../setup.bat` / `../run.bat` (Windows) or `../setup.sh` / `../run.sh` scripts to set up and start both apps together.
