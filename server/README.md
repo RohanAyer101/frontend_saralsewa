@@ -14,6 +14,7 @@ Modular Node.js + Express backend for Saral Sewa with Prisma, SQLite (PostgreSQL
 | `npm run db:seed` | Seed roles/permissions, catalog, demo users, slots, bookings |
 | `npm run db:reset` | Reset database and re-run seed (destructive) |
 | `npm run otp:last` | Print the latest development OTP from `storage/dev-mail.log` |
+| `npm run mail:verify` | Verify SMTP login (and optionally send a test email) |
 | `npm run lint` | ESLint |
 | `npm run format` | Prettier check |
 | `npm test` | Unit + integration tests (`node --test`, serial) |
@@ -32,6 +33,29 @@ Copy `.env.example` to `.env`. Key variables:
 - `VISIT_FEE=150`, `EMERGENCY_FEE=100`
 
 Environment variables are validated with Zod at boot; in production replace all example secrets and set `MAIL_TRANSPORT=smtp`.
+
+### Gmail SMTP
+
+1. Enable 2-Step Verification on the Google account.
+2. Create a 16-character App Password at Google Account → Security → App passwords.
+3. Update `server/.env`:
+
+```env
+MAIL_TRANSPORT=smtp
+MAIL_FROM="Saral Sewa <your-account@gmail.com>"
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=your-account@gmail.com
+SMTP_PASS=your-16-character-app-password
+```
+
+4. Verify the connection and optionally send a test email:
+
+```powershell
+npm run mail:verify
+npm run mail:verify -- your-email@example.com
+```
 
 ## Structure
 

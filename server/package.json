@@ -14,6 +14,7 @@
     "db:seed": "node prisma/seed.js",
     "db:reset": "prisma migrate reset --force",
     "otp:last": "node scripts/show-last-otp.js",
+    "mail:verify": "node scripts/verify-mail.js",
     "lint": "eslint .",
     "format": "prettier --check .",
     "test": "node --test --test-concurrency=1 tests/unit tests/integration"

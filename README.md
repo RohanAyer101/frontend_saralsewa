@@ -89,7 +89,7 @@ cd server
 npm run otp:last
 ```
 
-OTPs are never returned by any API response. Production uses SMTP configured through server environment variables.
+OTPs are never returned by any API response. Production uses SMTP configured through server environment variables; Gmail SMTP setup and verification steps are in [`server/README.md`](./server/README.md#gmail-smtp).
 
 ---
 
