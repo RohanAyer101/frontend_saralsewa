@@ -1,0 +1,523 @@
+openapi: 3.0.3
+info:
+  title: Saral Sewa API
+  version: 1.0.0
+  description: |
+    Modular Node.js API for Saral Sewa — Nepal's on-demand home services marketplace.
+    Authentication uses a short-lived Bearer access token plus a rotating HttpOnly refresh cookie.
+    Access is enforced server-side with permission-based RBAC and ownership checks.
+servers:
+  - url: http://localhost:4000
+    description: Local development
+tags:
+  - name: Health
+  - name: Auth
+  - name: Catalog
+  - name: Providers
+  - name: Bookings
+  - name: Documents
+  - name: Notifications
+  - name: Admin
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/health:
+    get:
+      tags: [Health]
+      security: []
+      summary: Health check (verifies database connectivity)
+      responses:
+        '200': { description: Service is healthy }
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Register a customer or provider account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email, password, role]
+              properties:
+                fullName: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                phone: { type: string }
+                city: { type: string, enum: [Kathmandu, Lalitpur, Bhaktapur, Pokhara] }
+                role: { type: string, enum: [CUSTOMER, PROVIDER] }
+                categoryId: { type: string, format: uuid }
+                experienceYears: { type: integer }
+                bio: { type: string }
+      responses:
+        '201': { description: Account created; OTP emailed }
+        '400': { description: Validation failed }
+        '409': { description: Email already registered }
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Verify email and password, then send a login OTP
+      responses:
+        '200': { description: OTP challenge created }
+        '401': { description: Invalid credentials }
+        '403': { description: Account blocked or not verified }
+  /api/v1/auth/verify-otp:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Verify REGISTER or LOGIN OTP and start a session
+      responses:
+        '200': { description: Access token and user returned; refresh cookie set }
+        '400': { description: Invalid or expired OTP }
+  /api/v1/auth/resend-otp:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Resend a verification code
+      responses:
+        '200': { description: Generic acknowledgement }
+  /api/v1/auth/forget-password:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Request a password reset code
+      responses:
+        '200': { description: Generic acknowledgement }
+  /api/v1/auth/reset-password:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Reset password with emailed code
+      responses:
+        '200': { description: Password reset; all sessions revoked }
+  /api/v1/auth/refresh-token:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Rotate refresh cookie and return a new access token
+      responses:
+        '200': { description: New access token and user }
+        '401': { description: Session invalid, expired or reused }
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Revoke current session and clear refresh cookie
+      responses:
+        '200': { description: Signed out }
+  /api/v1/auth/current-user:
+    get:
+      tags: [Auth]
+      summary: Get the authenticated user
+      responses:
+        '200': { description: Current user }
+        '401': { description: Unauthorized }
+  /api/v1/auth/change-password:
+    post:
+      tags: [Auth]
+      summary: Change own password (revokes all sessions)
+      responses:
+        '200': { description: Password changed }
+  /api/v1/users/me:
+    get:
+      tags: [Auth]
+      summary: Get own profile
+      responses:
+        '200': { description: Profile }
+    patch:
+      tags: [Auth]
+      summary: Update own full name, phone and city
+      responses:
+        '200': { description: Updated profile }
+  /api/v1/categories:
+    get:
+      tags: [Catalog]
+      security: []
+      summary: List active categories with active services
+      responses:
+        '200': { description: Categories }
+  /api/v1/services:
+    get:
+      tags: [Catalog]
+      security: []
+      summary: List active services (optional categoryId and search filters)
+      responses:
+        '200': { description: Services }
+  /api/v1/providers:
+    get:
+      tags: [Providers]
+      security: []
+      summary: List approved active providers (categoryId, city, search)
+      responses:
+        '200': { description: Providers with ratings and verification state }
+  /api/v1/providers/{id}:
+    get:
+      tags: [Providers]
+      security: []
+      summary: Public provider profile with visible reviews
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Provider profile }
+        '404': { description: Not found }
+  /api/v1/providers/{id}/slots:
+    get:
+      tags: [Providers]
+      security: []
+      summary: Available future slots for an approved provider
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Available slots }
+  /api/v1/providers/me/dashboard:
+    get:
+      tags: [Providers]
+      summary: Provider dashboard profile, stats, documents and recent reviews
+      responses:
+        '200': { description: Dashboard data }
+        '403': { description: Not a provider }
+  /api/v1/slots/me:
+    get:
+      tags: [Providers]
+      summary: List own slots
+      responses:
+        '200': { description: Slots }
+  /api/v1/slots:
+    post:
+      tags: [Providers]
+      summary: Create own availability slot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [date, startTime, endTime]
+              properties:
+                date: { type: string, example: '2026-12-30' }
+                startTime: { type: string, example: '10:00' }
+                endTime: { type: string, example: '12:00' }
+      responses:
+        '201': { description: Slot created }
+        '400': { description: Invalid or overlapping slot }
+  /api/v1/slots/{id}:
+    delete:
+      tags: [Providers]
+      summary: Delete own unbooked slot
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Slot removed }
+  /api/v1/bookings:
+    get:
+      tags: [Bookings]
+      summary: List bookings scoped to the signed-in user (own for customers, assigned for providers)
+      responses:
+        '200': { description: Bookings }
+    post:
+      tags: [Bookings]
+      summary: Create a booking (customer only, server-calculated pricing)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [serviceId, scheduledDate, scheduledTime, address, city]
+              properties:
+                serviceId: { type: string, format: uuid }
+                providerId: { type: string, format: uuid }
+                slotId: { type: string, format: uuid }
+                scheduledDate: { type: string }
+                scheduledTime: { type: string }
+                address: { type: string }
+                city: { type: string }
+                notes: { type: string }
+                isEmergency: { type: boolean }
+                paymentMethod: { type: string, enum: [CASH] }
+      responses:
+        '201': { description: Booking confirmed }
+        '400': { description: Validation failed }
+        '409': { description: Slot unavailable or no provider available }
+  /api/v1/bookings/track/{code}:
+    get:
+      tags: [Bookings]
+      security: []
+      summary: Public safe tracking projection by booking code
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema: { type: string, example: BK-C3D4E5F6 }
+      responses:
+        '200': { description: Safe booking status projection }
+        '404': { description: Not found }
+  /api/v1/bookings/{id}:
+    get:
+      tags: [Bookings]
+      summary: Get one booking (owner, assigned provider or admin only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Booking }
+        '403': { description: Forbidden }
+  /api/v1/bookings/{id}/status:
+    patch:
+      tags: [Bookings]
+      summary: Provider progresses an assigned job (ON_THE_WAY -> IN_PROGRESS -> COMPLETED)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Updated booking }
+        '400': { description: Invalid transition }
+  /api/v1/bookings/{id}/cancel:
+    post:
+      tags: [Bookings]
+      summary: Customer cancels own booking while CONFIRMED
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Cancelled booking }
+  /api/v1/bookings/{id}/review:
+    post:
+      tags: [Bookings]
+      summary: Customer reviews own completed booking (once)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Booking with review }
+  /api/v1/documents/me:
+    get:
+      tags: [Documents]
+      summary: List own provider documents
+      responses:
+        '200': { description: Documents }
+  /api/v1/documents:
+    post:
+      tags: [Documents]
+      summary: Upload private provider document (multipart field `file`, body `type`)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, type]
+              properties:
+                file: { type: string, format: binary }
+                type: { type: string, enum: [CITIZENSHIP, CTEVT_LICENSE, OTHER] }
+      responses:
+        '201': { description: Uploaded document queued for verification }
+  /api/v1/documents/{id}/file:
+    get:
+      tags: [Documents]
+      summary: Download/view a private document (owner or authorized admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: File stream }
+        '403': { description: Forbidden }
+  /api/v1/notifications:
+    get:
+      tags: [Notifications]
+      summary: List own notifications
+      responses:
+        '200': { description: Notifications and unread count }
+  /api/v1/notifications/{id}/read:
+    patch:
+      tags: [Notifications]
+      summary: Mark own notification as read
+      responses:
+        '200': { description: Updated notification }
+  /api/v1/notifications/read-all:
+    post:
+      tags: [Notifications]
+      summary: Mark all own notifications as read
+      responses:
+        '200': { description: Updated }
+  /api/v1/reviews/provider/{providerId}:
+    get:
+      tags: [Providers]
+      security: []
+      summary: Visible reviews for an approved provider
+      responses:
+        '200': { description: Reviews }
+  /api/v1/admin/stats/summary:
+    get:
+      tags: [Admin]
+      summary: Admin KPI summary, category stats and recent bookings
+      responses:
+        '200': { description: Stats }
+        '403': { description: Admin permission required }
+  /api/v1/admin/users:
+    get:
+      tags: [Admin]
+      summary: List users
+      responses:
+        '200': { description: Paged users }
+  /api/v1/admin/users/{id}/status:
+    patch:
+      tags: [Admin]
+      summary: Block or activate a non-admin user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Updated user }
+  /api/v1/admin/providers:
+    get:
+      tags: [Admin]
+      summary: List provider applications and profiles
+      responses:
+        '200': { description: Paged providers }
+  /api/v1/admin/providers/{id}/approval:
+    patch:
+      tags: [Admin]
+      summary: Approve or reject a provider
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Updated approval }
+  /api/v1/admin/bookings:
+    get:
+      tags: [Admin]
+      summary: List all bookings
+      responses:
+        '200': { description: Paged bookings }
+  /api/v1/admin/bookings/{id}/cancel:
+    post:
+      tags: [Admin]
+      summary: Cancel a non-terminal booking
+      responses:
+        '200': { description: Cancelled booking }
+  /api/v1/admin/bookings/{id}/complete:
+    post:
+      tags: [Admin]
+      summary: Force-complete an active booking
+      responses:
+        '200': { description: Completed booking }
+  /api/v1/admin/reviews:
+    get:
+      tags: [Admin]
+      summary: List reviews including hidden ones
+      responses:
+        '200': { description: Paged reviews }
+  /api/v1/admin/reviews/{id}/visibility:
+    patch:
+      tags: [Admin]
+      summary: Hide or restore a review
+      responses:
+        '200': { description: Updated review }
+  /api/v1/admin/documents:
+    get:
+      tags: [Admin]
+      summary: List provider documents for verification
+      responses:
+        '200': { description: Paged documents }
+  /api/v1/admin/documents/{id}/verification:
+    patch:
+      tags: [Admin]
+      summary: Verify or reject a document
+      responses:
+        '200': { description: Updated document }
+  /api/v1/admin/categories:
+    get:
+      tags: [Admin]
+      summary: List all categories with services
+      responses:
+        '200': { description: Categories }
+    post:
+      tags: [Admin]
+      summary: Create category
+      responses:
+        '201': { description: Created category }
+  /api/v1/admin/categories/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update/reactivate category
+      responses:
+        '200': { description: Updated category }
+    delete:
+      tags: [Admin]
+      summary: Delete or deactivate category
+      responses:
+        '200': { description: Removed }
+  /api/v1/admin/services:
+    get:
+      tags: [Admin]
+      summary: List all services
+      responses:
+        '200': { description: Services }
+    post:
+      tags: [Admin]
+      summary: Create service
+      responses:
+        '201': { description: Created service }
+  /api/v1/admin/services/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update/reactivate service
+      responses:
+        '200': { description: Updated service }
+    delete:
+      tags: [Admin]
+      summary: Delete or deactivate service
+      responses:
+        '200': { description: Removed }
+  /api/v1/admin/exports/{resource}:
+    get:
+      tags: [Admin]
+      summary: Export users, providers, bookings, reviews or documents as csv/json
+      parameters:
+        - in: path
+          name: resource
+          required: true
+          schema: { type: string, enum: [users, providers, bookings, reviews, documents] }
+        - in: query
+          name: format
+          schema: { type: string, enum: [csv, json], default: csv }
+      responses:
+        '200': { description: File download }
+  /api/v1/admin/audit-logs:
+    get:
+      tags: [Admin]
+      summary: Read-only audit trail of administrative actions
+      responses:
+        '200': { description: Paged audit logs }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

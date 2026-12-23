@@ -1,0 +1,278 @@
+// Saral Sewa Prisma schema (SQLite for development; designed for an easy PostgreSQL move)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id          String           @id @default(uuid())
+  code        String           @unique
+  name        String
+  description String?
+  createdAt   DateTime         @default(now())
+  users       User[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String           @id @default(uuid())
+  code        String           @unique
+  description String?
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id                  String             @id @default(uuid())
+  email               String             @unique
+  passwordHash        String
+  fullName            String
+  phone               String?
+  city                String?
+  roleId              String
+  role                Role               @relation(fields: [roleId], references: [id])
+  status              String             @default("PENDING_VERIFICATION") // PENDING_VERIFICATION | ACTIVE | BLOCKED | DEACTIVATED
+  emailVerifiedAt     DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  providerProfile     ProviderProfile?
+  customerBookings    Booking[]          @relation("CustomerBookings")
+  providerBookings    Booking[]          @relation("ProviderBookings")
+  reviewsWritten      Review[]           @relation("CustomerReviews")
+  refreshTokens       RefreshToken[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  statusHistory       BookingStatusHistory[]
+  otpTokens           OtpToken[]
+
+  @@index([roleId])
+  @@index([status])
+}
+
+model OtpToken {
+  id          String    @id @default(uuid())
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email       String
+  purpose     String // REGISTER | LOGIN | RESET_PASSWORD
+  codeHash    String
+  expiresAt   DateTime
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(5)
+  consumedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([email, purpose, createdAt])
+}
+
+model RefreshToken {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  replacedBy  String?
+  userAgent   String?
+  ip          String?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model ProviderProfile {
+  id               String     @id @default(uuid())
+  userId           String     @unique
+  user             User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId       String
+  category         Category   @relation(fields: [categoryId], references: [id])
+  bio              String?
+  experienceYears  Int        @default(0)
+  approvalStatus   String     @default("PENDING") // PENDING | APPROVED | REJECTED
+  rejectionReason  String?
+  isActive         Boolean    @default(true)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  slots            Slot[]
+  documents        Document[]
+  reviews          Review[]
+
+  @@index([categoryId])
+  @@index([approvalStatus])
+}
+
+model Category {
+  id          String            @id @default(uuid())
+  code        String            @unique
+  name        String
+  icon        String            @default("🛠️")
+  description String?
+  isActive    Boolean           @default(true)
+  sortOrder   Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  services    Service[]
+  providers   ProviderProfile[]
+}
+
+model Service {
+  id               String    @id @default(uuid())
+  categoryId       String
+  category         Category  @relation(fields: [categoryId], references: [id])
+  code             String    @unique
+  name             String
+  description      String?
+  basePrice        Int
+  estimatedMinutes Int       @default(60)
+  isActive         Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  bookings         Booking[]
+
+  @@index([categoryId])
+}
+
+model Slot {
+  id                String           @id @default(uuid())
+  providerProfileId String
+  providerProfile   ProviderProfile  @relation(fields: [providerProfileId], references: [id], onDelete: Cascade)
+  date              String // YYYY-MM-DD
+  startTime         String // HH:mm
+  endTime           String // HH:mm
+  isBooked          Boolean          @default(false)
+  booking           Booking?
+  createdAt         DateTime         @default(now())
+
+  @@index([providerProfileId, date])
+}
+
+model Booking {
+  id                String                 @id @default(uuid())
+  bookingCode       String                 @unique
+  customerId        String
+  customer          User                   @relation("CustomerBookings", fields: [customerId], references: [id])
+  providerId        String
+  provider          User                   @relation("ProviderBookings", fields: [providerId], references: [id])
+  serviceId         String
+  service           Service                @relation(fields: [serviceId], references: [id])
+  slotId            String?                @unique
+  slot              Slot?                  @relation(fields: [slotId], references: [id])
+  scheduledDate     String // YYYY-MM-DD
+  scheduledTime     String // HH:mm
+  address           String
+  city              String
+  notes             String?
+  isEmergency       Boolean                @default(false)
+  basePrice         Int
+  visitFee          Int
+  emergencyFee      Int
+  totalPrice        Int
+  paymentMethod     String                 @default("CASH")
+  paymentStatus     String                 @default("PENDING") // PENDING | COLLECTED
+  status            String                 @default("CONFIRMED") // CONFIRMED | ON_THE_WAY | IN_PROGRESS | COMPLETED | CANCELLED
+  cancellationReason String?
+  cancelledBy       String?
+  completedAt       DateTime?
+  cancelledAt       DateTime?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  review            Review?
+  statusHistory     BookingStatusHistory[]
+
+  @@index([customerId])
+  @@index([providerId])
+  @@index([status])
+  @@index([scheduledDate])
+}
+
+model BookingStatusHistory {
+  id         String   @id @default(uuid())
+  bookingId  String
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  fromStatus String?
+  toStatus   String
+  changedById String?
+  changedBy  User?    @relation(fields: [changedById], references: [id])
+  note       String?
+  createdAt  DateTime @default(now())
+
+  @@index([bookingId])
+}
+
+model Review {
+  id                String           @id @default(uuid())
+  bookingId         String           @unique
+  booking           Booking          @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  customerId        String
+  customer          User             @relation("CustomerReviews", fields: [customerId], references: [id])
+  providerProfileId String
+  providerProfile   ProviderProfile  @relation(fields: [providerProfileId], references: [id], onDelete: Cascade)
+  rating            Int
+  comment           String?
+  isVisible         Boolean          @default(true)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([providerProfileId])
+}
+
+model Document {
+  id                 String          @id @default(uuid())
+  providerProfileId  String
+  providerProfile    ProviderProfile @relation(fields: [providerProfileId], references: [id], onDelete: Cascade)
+  type               String // CITIZENSHIP | CTEVT_LICENSE | OTHER
+  originalName       String
+  storedName         String          @unique
+  mimeType           String
+  size               Int
+  verificationStatus String          @default("PENDING") // PENDING | VERIFIED | REJECTED
+  reviewNote         String?
+  verifiedById       String?
+  verifiedAt         DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  @@index([providerProfileId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   @default("INFO")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id])
+  action     String
+  entityType String
+  entityId   String?
+  metadata   String?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId])
+}
